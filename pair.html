@@ -43,6 +43,7 @@ body{background:#0a0a0f;font-family:-apple-system,system-ui,sans-serif;color:#ff
     <div class="tabs">
       <div class="tab active" id="tabM3u" onclick="switchTab('m3u')">M3U</div>
       <div class="tab" id="tabXtream" onclick="switchTab('xtream')">Xtream</div>
+      <div class="tab" id="tabMac" onclick="switchTab('mac')">MAC</div>
     </div>
 
     <!-- M3U -->
@@ -70,6 +71,19 @@ body{background:#0a0a0f;font-family:-apple-system,system-ui,sans-serif;color:#ff
       <div class="field">
         <label>Şifre</label>
         <input type="text" id="xtPass" placeholder="şifre" autocomplete="off">
+      </div>
+    </div>
+
+    <!-- MAC Portal (Stalker) -->
+    <div id="macFields" class="hidden">
+      <div class="field">
+        <label>Portal URL</label>
+        <input type="url" id="macPortal" placeholder="http://portal.com:8080/c/" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>MAC Adresi</label>
+        <input type="text" id="macAddr" placeholder="00:1A:79:XX:XX:XX" autocomplete="off"
+               inputmode="latin" maxlength="17" oninput="formatMac(this)">
       </div>
     </div>
 
@@ -104,8 +118,20 @@ function switchTab(t) {
   currentTab = t;
   document.getElementById('tabM3u').classList.toggle('active', t === 'm3u');
   document.getElementById('tabXtream').classList.toggle('active', t === 'xtream');
+  document.getElementById('tabMac').classList.toggle('active', t === 'mac');
   document.getElementById('m3uFields').classList.toggle('hidden', t !== 'm3u');
   document.getElementById('xtreamFields').classList.toggle('hidden', t !== 'xtream');
+  document.getElementById('macFields').classList.toggle('hidden', t !== 'mac');
+}
+
+// MAC yazarken iki noktayi kendimiz koyariz: kullanici sadece harf/rakam girsin.
+// Uygulama da ayni bicimlendirmeyi yapar, ikisi birebir uyumludur.
+function macHex(v) {
+  return (v || '').toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 12);
+}
+function formatMac(el) {
+  const hex = macHex(el.value);
+  el.value = (hex.match(/.{1,2}/g) || []).join(':');
 }
 
 function showResult(html, cls) {
@@ -131,6 +157,19 @@ async function submitData() {
       url: url,
       name: document.getElementById('m3uName').value.trim() || 'Yeni Liste',
       username: '', password: '',
+      submittedAt: Date.now()
+    };
+  } else if (currentTab === 'mac') {
+    const portal = document.getElementById('macPortal').value.trim();
+    const hex = macHex(document.getElementById('macAddr').value);
+    if (!portal) { alert('Portal URL girin'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
+    if (hex.length !== 12) { alert('MAC adresi 12 karakter olmalı. Örnek: 00:1A:79:12:34:56'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
+    data = {
+      status: 'submitted', type: 'stalker',
+      url: portal,
+      username: hex.match(/.{1,2}/g).join(':'),
+      password: '',
+      name: 'MAC Portal',
       submittedAt: Date.now()
     };
   } else {
