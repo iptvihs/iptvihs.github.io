@@ -116,6 +116,17 @@ ol.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--m)
 .pr p{margin:0;font-size:12.5px;color:var(--mu);line-height:1.5}
 .free{border:1px solid var(--ln);border-radius:12px;padding:18px 20px;margin-bottom:14px;font-size:14px;color:#C2C9D1;background:var(--bg2)}
 
+/* ── plan karsilastirma ───────────────────────────────── */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plans>div{border:1px solid var(--ln);border-radius:12px;background:var(--bg2);padding:22px}
+.plans>div.hi{border-color:#3A2126;background:linear-gradient(170deg,#16100F 0%,#0D0F11 60%)}
+.plans h4{margin:9px 0 7px;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.plans p{margin:0;font-size:13.5px;color:var(--mu);line-height:1.5}
+ul.lim{list-style:none;margin:15px 0 0;padding:0;border-top:1px solid var(--ln);font-size:13.5px}
+ul.lim li{padding:9px 0;border-bottom:1px solid var(--ln);color:#C2C9D1}
+ul.lim li:last-child{border-bottom:0}
+ul.lim b{color:var(--tx);font-weight:650}
+
 /* ── sss ──────────────────────────────────────────────── */
 details{border:1px solid var(--ln);border-radius:10px;margin-bottom:9px;background:var(--bg2)}
 summary{cursor:pointer;padding:15px 18px;font-size:14.5px;font-weight:600;list-style:none;display:flex;gap:12px;align-items:flex-start}
@@ -160,6 +171,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="#kurulum">Kurulum</a>
       <a href="#premium">Premium</a>
       <a href="#sss">SSS</a>
+      <a href="hesabim.html">Hesabım</a>
     </nav>
     <a class="btn pri" href="#indir">İndir</a>
   </div>
@@ -259,16 +271,51 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
 <section id="premium">
   <div class="w">
     <div class="sh"><span class="mono">05</span><h2>Premium</h2></div>
-    <p class="free">Uygulamanın tamamı ücretsiz kullanılabilir. Liste ekleme, canlı TV, film, dizi ve program rehberi ücretsiz sürümde de çalışır. Premium reklamları kaldırır ve ileri özellikleri açar.</p>
-    <div class="pr">
-      <div><h4>Reklamsız</h4><p>Banner ve geçiş reklamları tamamen kapanır.</p></div>
-      <div><h4>Bulut eşitleme</h4><p>Favorileriniz ve kaldığınız yer TV ile telefon arasında aynı kalır.</p></div>
-      <div><h4>5 IPTV profili</h4><p>Xtream, MAC Portal ve M3U listelerini bir arada tutun, tek tuşla geçin.</p></div>
-      <div><h4>Geri sarıp izleme</h4><p>Kaçırdığınız yayını Catch-Up ile baştan izleyin.</p></div>
-      <div><h4>Canlı yayın kaydı</h4><p>Yayını kaydedin, istediğiniz zaman izleyin.</p></div>
-      <div><h4>TV'ye aktarma</h4><p>Telefondaki yayını Chromecast'li televizyona aktarın.</p></div>
+    <div class="plans">
+      <div>
+        <span class="mono">Ücretsiz</span>
+        <h4>Temel sürüm</h4>
+        <p>Liste ekleme, canlı TV, film, dizi ve program rehberi tamamen çalışır. Reklam gösterilir.</p>
+        <ul class="lim">
+          <li><b>1</b> IPTV profili</li>
+          <li><b>2</b> özel liste</li>
+          <li><b>3</b> program hatırlatıcısı</li>
+        </ul>
+      </div>
+      <div class="hi">
+        <span class="mono" style="color:var(--ac)">Premium</span>
+        <h4>Aylık veya yıllık</h4>
+        <p>Google Play aboneliği. Güncel fiyat ülkenize göre Play Store'da görünür; abonelik siz iptal edene kadar dönem sonunda yenilenir.</p>
+        <ul class="lim">
+          <li><b>5</b> IPTV profili</li>
+          <li><b>Sınırsız</b> özel liste ve hatırlatıcı</li>
+          <li><b>5</b> cihaza kadar aynı hesap</li>
+        </ul>
+        <a class="btn pri" style="margin-top:14px" href="https://play.google.com/store/apps/details?id=com.ihsplayer" rel="noopener">Play Store'da gör</a>
+      </div>
     </div>
-    <p class="note">Abonelik siz iptal edene kadar dönem sonunda yenilenir. Aynı hesapla 5 cihaza kadar; cihazı ayarlardan çıkarıp yenisini ekleyebilirsiniz.</p>
+
+    <div class="sh" style="margin-top:34px"><span class="mono">05.1</span><h2 style="font-size:19px">Premium ile açılan 10 özellik</h2></div>
+    <div class="pr">
+      <div><h4>Reklamsız Deneyim</h4><p>Uygulama genelinde tüm banner ve geçiş reklamlarını tamamen kaldır.</p></div>
+      <div><h4>Bulut Senkronizasyonu</h4><p>Profillerini, favorilerini ve izleme geçmişini TV ve telefon arasında otomatik eşitle.</p></div>
+      <div><h4>Çoklu IPTV Profili</h4><p>5 profile kadar Xtream, MAC Portal veya M3U ekle; tek tuşla aralarında geçiş yap.</p></div>
+      <div><h4>Sınırsız Özel Liste</h4><p>Kendi özel film, dizi ve kanal koleksiyonlarını sınır olmadan oluştur.</p></div>
+      <div><h4>Geri Sarıp İzleme (Catch-Up)</h4><p>Arşiv destekli kanallarda geçmiş saatlerdeki yayınları ve maçları geri sarıp izle.</p></div>
+      <div><h4>Canlı Yayın Kaydı (DVR)</h4><p>Canlı yayınları cihazına kaydet, dilediğin zaman izle. Maçları ve dizileri kaçırma.</p></div>
+      <div><h4>Program &amp; Maç Hatırlatıcı</h4><p>Gelecek yayınlara sınırsız hatırlatıcı kur, yayın başladığında tek tuşla kanala geç.</p></div>
+      <div><h4>Gelişmiş Kanal Yönetimi</h4><p>Kanalları taşı, yeniden adlandır ve kendi sıralamanı oluştur.</p></div>
+      <div><h4>TV'ye Aktar (Chromecast)</h4><p>Telefondaki yayını, filmi veya diziyi tek dokunuşla Chromecast'li televizyona aktar.</p></div>
+      <div><h4>Sinema Kare Hızı (AFR)</h4><p>TV ekran yenileme hızını 24fps/50fps/60fps yayına otomatik eşitle.</p></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <h3 style="margin:0 0 5px">Hediye Premium aldınız mı?</h3>
+        <p style="margin:0">Google hesabınızla giriş yapıp hakkınızı ve bitiş tarihini görün.</p>
+      </div>
+      <a class="btn" href="hesabim.html">Hesabımı aç</a>
+    </div>
   </div>
 </section>
 
@@ -311,6 +358,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="hizmet-sartlari.html">Hizmet Şartları</a>
       <a href="yenilikler.html">Yenilikler</a>
       <a href="licenses.html">Lisanslar</a>
+      <a href="hesabim.html">Hesabım</a>
       <a href="hesap-silme.html">Hesap Silme</a>
       <a href="pair.html">QR ile Ekle</a>
     </div>
