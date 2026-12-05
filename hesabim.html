@@ -21,6 +21,36 @@ body{margin:0;background:var(--bg);color:var(--tx);
 img{display:block;max-width:100%}
 a{color:inherit}
 .w{width:min(640px,100% - 36px);margin-inline:auto}
+.w.panel{width:min(1080px,100% - 36px)}
+
+/* ── hesap paneli: sol menü + içerik ─────────────────────────────
+   Her şey alt alta uzayan tek sütun yerine, bölümler sekmelere
+   ayrıldı. Masaüstünde sol menü, dar ekranda üstte yatay şerit. */
+.grid{display:grid;grid-template-columns:216px minmax(0,1fr);gap:26px;align-items:start}
+.side{position:sticky;top:20px;display:flex;flex-direction:column;gap:2px}
+.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:transparent;border:0;border-radius:8px;padding:10px 12px;color:var(--mu);
+  font:600 13.5px/1.3 inherit;cursor:pointer}
+.side button:hover{background:var(--bg2);color:var(--tx)}
+.side button[aria-selected=true]{background:var(--bg2);color:var(--tx);box-shadow:inset 2px 0 0 var(--ac)}
+.side button svg{flex:none;opacity:.75}
+.side hr{border:0;border-top:1px solid var(--ln);margin:9px 4px}
+.side .dngl[aria-selected=true]{box-shadow:inset 2px 0 0 #B4474E}
+.side .dngl{color:#A8777A}
+.side .dngl:hover{color:#E79A9E}
+.tabpanel[hidden]{display:none}
+.tabpanel>.sec:first-child{margin-top:0}
+@media(max-width:840px){
+  .grid{grid-template-columns:1fr;gap:16px}
+  .side{position:static;flex-direction:row;overflow-x:auto;gap:6px;
+    padding-bottom:4px;border-bottom:1px solid var(--ln);scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side hr{display:none}
+  .side button{width:auto;white-space:nowrap;padding:9px 13px;border-radius:999px;border:1px solid var(--ln)}
+  .side button[aria-selected=true]{box-shadow:none;border-color:var(--ac);color:var(--tx)}
+  .side .dngl[aria-selected=true]{box-shadow:none;border-color:#B4474E}
+  .side button span.lbl{display:inline}
+}
 .mono{font-family:var(--m);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
 header{border-bottom:1px solid var(--ln)}
 .hd{display:flex;align-items:center;gap:10px;height:58px;width:min(1140px,100% - 36px);margin-inline:auto}
@@ -150,109 +180,140 @@ footer .w{width:min(1140px,100% - 36px)}
 
     <!-- Giriş yapılmış -->
     <div id="giris" class="hide">
-      <div class="card" id="kartHesap">
-        <div style="display:flex;align-items:center;gap:13px;margin-bottom:6px">
-          <img class="ava" id="foto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="42" height="42">
-          <div style="flex:1;min-width:0">
-            <div style="font-size:16px;font-weight:650;letter-spacing:-.015em" id="ad">—</div>
-            <div style="font-size:13px;color:var(--mu);word-break:break-all" id="mail">—</div>
+      <div class="grid">
+
+        <div class="side" role="tablist" aria-label="Hesap bölümleri">
+          <button role="tab" id="t-genel" aria-controls="s-genel" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Genel</span>
+          </button>
+          <button role="tab" id="t-cihaz" aria-controls="s-cihaz" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="lbl">Cihazlar</span>
+          </button>
+          <button role="tab" id="t-profil" aria-controls="s-profil" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Profiller</span>
+          </button>
+          <button role="tab" id="t-sync" aria-controls="s-sync" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span class="lbl">Eşitleme</span>
+          </button>
+          <hr>
+          <button role="tab" id="t-sil" aria-controls="s-sil" aria-selected="false" class="dngl">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span class="lbl">Hesabı sil</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="tabpanel" id="s-genel" role="tabpanel" aria-labelledby="t-genel">
+        <div class="card" id="kartHesap">
+          <div style="display:flex;align-items:center;gap:13px;margin-bottom:6px">
+            <img class="ava" id="foto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="42" height="42">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:16px;font-weight:650;letter-spacing:-.015em" id="ad">—</div>
+              <div style="font-size:13px;color:var(--mu);word-break:break-all" id="mail">—</div>
+            </div>
+            <button class="btn" id="cikBtn" style="padding:8px 13px;font-size:12.5px">Çıkış</button>
           </div>
-          <button class="btn" id="cikBtn" style="padding:8px 13px;font-size:12.5px">Çıkış</button>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="row">
-          <span class="k">Premium</span>
-          <span class="v"><span class="pill off" id="prDurum">Kontrol ediliyor…</span></span>
+        <div class="card">
+          <div class="row">
+            <span class="k">Premium</span>
+            <span class="v"><span class="pill off" id="prDurum">Kontrol ediliyor…</span></span>
+          </div>
+          <div class="row" id="satirBitis">
+            <span class="k">Bitiş</span>
+            <span class="v" id="prBitis">—</span>
+          </div>
+          <div class="row">
+            <span class="k">Abonelik</span>
+            <span class="v"><span class="pill off" id="abDurum">Kontrol ediliyor…</span></span>
+          </div>
+          <div class="row">
+            <span class="k">Hesap kimliği</span>
+            <span class="v" style="font-family:var(--m);font-size:12px;color:#9AA3AD" id="uid">—</span>
+          </div>
         </div>
-        <div class="row" id="satirBitis">
-          <span class="k">Bitiş</span>
-          <span class="v" id="prBitis">—</span>
+
+        <p class="msg" id="aciklama"></p>
+
+        <div class="warn" id="abUyari">
+          <b>Abonelik bilgisi uygulamadan gelir.</b> Google Play aboneliğiniz, uygulamayı bu hesapla en son açtığınızda kaydedilen bilgiye göre gösterilir. Yeni abone olduysanız uygulamayı bir kez açın, sonra bu sayfayı yenileyin. Aboneliğin kendisi her zaman Google Play hesabınızdan yönetilir.
         </div>
-        <div class="row">
-          <span class="k">Abonelik</span>
-          <span class="v"><span class="pill off" id="abDurum">Kontrol ediliyor…</span></span>
+
+        <p class="msg" style="margin-top:16px">Hediye hakkınız yeni tanımlandıysa ve burada görünmüyorsa, <b>Çıkış</b> yapıp tekrar giriş yapın — hak bilgisi giriş sırasında yenilenir.</p>
+        <div id="tanitim" class="hide">
+          <div class="sell">
+            <h3>Premium ile neler açılır?</h3>
+            <p>Uygulamanın tamamı ücretsiz çalışır. Premium reklamları kaldırır ve aşağıdaki 10 özelliği açar.</p>
+            <ul>
+              <li>Reklamsız deneyim</li>
+              <li>Bulut senkronizasyonu</li>
+              <li>5 IPTV profili</li>
+              <li>Sınırsız özel liste</li>
+              <li>Geri sarıp izleme (Catch-Up)</li>
+              <li>Canlı yayın kaydı (DVR)</li>
+              <li>Sınırsız program hatırlatıcı</li>
+              <li>Gelişmiş kanal yönetimi</li>
+              <li>TV'ye aktarma (Chromecast)</li>
+              <li>Sinema kare hızı (AFR)</li>
+            </ul>
+            <a class="btn pri" href="https://play.google.com/store/apps/details?id=com.ihsplayer" rel="noopener">Google Play'de incele</a>
+          </div>
         </div>
-        <div class="row">
-          <span class="k">Hesap kimliği</span>
-          <span class="v" style="font-family:var(--m);font-size:12px;color:#9AA3AD" id="uid">—</span>
+        <div class="sec"><h2>Hesap bilgileri</h2></div>
+        <div class="card">
+          <div class="row"><span class="k">Üyelik</span><span class="v" id="uyelik">—</span></div>
+          <div class="row"><span class="k">Son giriş</span><span class="v" id="songiris">—</span></div>
+          <div class="row"><span class="k">Giriş yöntemi</span><span class="v" id="yontem">Google</span></div>
         </div>
-      </div>
+          </div>
 
-      <p class="msg" id="aciklama"></p>
+          <div class="tabpanel" id="s-cihaz" role="tabpanel" aria-labelledby="t-cihaz" hidden>
+        <div class="sec"><h2>Kayıtlı cihazlar</h2><span class="c" id="devSay">—</span></div>
+        <div class="card">
+          <div class="bar" id="devBar"><i style="width:0%"></i></div>
+          <div id="devListe"><p class="empty">Yükleniyor…</p></div>
+          <p class="msg" style="margin-top:14px">Premium, aynı hesapta en fazla <b>5 cihazda</b> açıktır. Yeni bir cihaz eklemek için kullanmadığınız birini buradan çıkarın. Çıkardığınız cihazda uygulama açıksa <b>Ayarlar → Premium → Hakkımı Yenile</b> dediğinizde durum güncellenir.</p>
+        </div>
+          </div>
 
-      <div class="warn" id="abUyari">
-        <b>Abonelik bilgisi uygulamadan gelir.</b> Google Play aboneliğiniz, uygulamayı bu hesapla en son açtığınızda kaydedilen bilgiye göre gösterilir. Yeni abone olduysanız uygulamayı bir kez açın, sonra bu sayfayı yenileyin. Aboneliğin kendisi her zaman Google Play hesabınızdan yönetilir.
-      </div>
+          <div class="tabpanel" id="s-profil" role="tabpanel" aria-labelledby="t-profil" hidden>
+        <div class="sec"><h2>IPTV profilleri</h2><span class="c" id="plSay">—</span></div>
+        <div class="card">
+          <div id="plListe"><p class="empty">Yükleniyor…</p></div>
+          <p class="msg" style="margin-top:14px">Bulut eşitlemeyle yedeklenen listeleriniz. Sunucu adresi ve şifreniz şifreli saklanır; bu sayfada gösterilmez. Profilleri uygulamadan yönetebilirsiniz.</p>
+        </div>
+          </div>
 
-      <p class="msg" style="margin-top:16px">Hediye hakkınız yeni tanımlandıysa ve burada görünmüyorsa, <b>Çıkış</b> yapıp tekrar giriş yapın — hak bilgisi giriş sırasında yenilenir.</p>
+          <div class="tabpanel" id="s-sync" role="tabpanel" aria-labelledby="t-sync" hidden>
+        <div class="sec"><h2>Bulut eşitleme</h2><span class="c" id="syncOzet">—</span></div>
+        <div class="card">
+          <div class="row"><span class="k">Yedeklenen</span><span class="v" id="synKanal">—</span></div>
+          <div class="row"><span class="k">Profiller</span><span class="v" id="synProfil">—</span></div>
+          <div class="row"><span class="k">Cihazlar</span><span class="v" id="synCihaz">—</span></div>
+        </div>
+          </div>
 
-      <div id="tanitim" class="hide">
-        <div class="sell">
-          <h3>Premium ile neler açılır?</h3>
-          <p>Uygulamanın tamamı ücretsiz çalışır. Premium reklamları kaldırır ve aşağıdaki 10 özelliği açar.</p>
+          <div class="tabpanel" id="s-sil" role="tabpanel" aria-labelledby="t-sil" hidden>
+        <div class="sec"><h2>Hesabı sil</h2></div>
+        <div class="danger">
+          <h3>Bu işlem geri alınamaz</h3>
+          <p>Hesabınızı sildiğinizde şunlar kalıcı olarak kaldırılır:</p>
           <ul>
-            <li>Reklamsız deneyim</li>
-            <li>Bulut senkronizasyonu</li>
-            <li>5 IPTV profili</li>
-            <li>Sınırsız özel liste</li>
-            <li>Geri sarıp izleme (Catch-Up)</li>
-            <li>Canlı yayın kaydı (DVR)</li>
-            <li>Sınırsız program hatırlatıcı</li>
-            <li>Gelişmiş kanal yönetimi</li>
-            <li>TV'ye aktarma (Chromecast)</li>
-            <li>Sinema kare hızı (AFR)</li>
+            <li>Buluta yedeklenmiş IPTV profilleriniz</li>
+            <li>Favorileriniz ve kaldığınız yer bilgileri</li>
+            <li>Kayıtlı cihaz listeniz</li>
+            <li>Google hesabınızla kurulan bağlantı</li>
           </ul>
-          <a class="btn pri" href="https://play.google.com/store/apps/details?id=com.ihsplayer" rel="noopener">Google Play'de incele</a>
+          <p><b>Hediye Premium hakkınız varsa o da silinir ve geri verilemez.</b> Google Play aboneliğiniz ise bu işlemle iptal olmaz — aboneliği ayrıca Google Play hesabınızdan iptal etmeniz gerekir. Telefondaki listeleriniz cihazda kalır.</p>
+          <label for="onay" style="display:block;font-size:12.5px;color:var(--mu);margin-bottom:7px">Onaylamak için kutuya <b style="color:#E79A9E">SİL</b> yazın:</label>
+          <input id="onay" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SİL">
+          <button class="btn dng" id="silBtn" disabled>Hesabımı kalıcı olarak sil</button>
+          <div class="err hide" id="silHata"></div>
         </div>
-      </div>
+          </div>
+        </div>
 
-      <div class="sec"><h2>Hesap bilgileri</h2></div>
-      <div class="card">
-        <div class="row"><span class="k">Üyelik</span><span class="v" id="uyelik">—</span></div>
-        <div class="row"><span class="k">Son giriş</span><span class="v" id="songiris">—</span></div>
-        <div class="row"><span class="k">Giriş yöntemi</span><span class="v" id="yontem">Google</span></div>
-      </div>
-
-      <div class="sec"><h2>Bulut eşitleme</h2><span class="c" id="syncOzet">—</span></div>
-      <div class="card">
-        <div class="row"><span class="k">Yedeklenen</span><span class="v" id="synKanal">—</span></div>
-        <div class="row"><span class="k">Profiller</span><span class="v" id="synProfil">—</span></div>
-        <div class="row"><span class="k">Cihazlar</span><span class="v" id="synCihaz">—</span></div>
-      </div>
-
-      <div class="sec"><h2>Kayıtlı cihazlar</h2><span class="c" id="devSay">—</span></div>
-      <div class="card">
-        <div class="bar" id="devBar"><i style="width:0%"></i></div>
-        <div id="devListe"><p class="empty">Yükleniyor…</p></div>
-        <p class="msg" style="margin-top:14px">Premium, aynı hesapta en fazla <b>5 cihazda</b> açıktır. Yeni bir cihaz eklemek için kullanmadığınız birini buradan çıkarın. Çıkardığınız cihazda uygulama açıksa <b>Ayarlar → Premium → Hakkımı Yenile</b> dediğinizde durum güncellenir.</p>
-      </div>
-
-      <div class="sec"><h2>IPTV profilleri</h2><span class="c" id="plSay">—</span></div>
-      <div class="card">
-        <div id="plListe"><p class="empty">Yükleniyor…</p></div>
-        <p class="msg" style="margin-top:14px">Bulut eşitlemeyle yedeklenen listeleriniz. Sunucu adresi ve şifreniz şifreli saklanır; bu sayfada gösterilmez. Profilleri uygulamadan yönetebilirsiniz.</p>
-      </div>
-
-      <div class="sec"><h2>Hesabı sil</h2></div>
-      <div class="danger">
-        <h3>Bu işlem geri alınamaz</h3>
-        <p>Hesabınızı sildiğinizde şunlar kalıcı olarak kaldırılır:</p>
-        <ul>
-          <li>Buluta yedeklenmiş IPTV profilleriniz</li>
-          <li>Favorileriniz ve kaldığınız yer bilgileri</li>
-          <li>Kayıtlı cihaz listeniz</li>
-          <li>Google hesabınızla kurulan bağlantı</li>
-        </ul>
-        <p><b>Hediye Premium hakkınız varsa o da silinir ve geri verilemez.</b> Google Play aboneliğiniz ise bu işlemle iptal olmaz — aboneliği ayrıca Google Play hesabınızdan iptal etmeniz gerekir. Telefondaki listeleriniz cihazda kalır.</p>
-        <label for="onay" style="display:block;font-size:12.5px;color:var(--mu);margin-bottom:7px">Onaylamak için kutuya <b style="color:#E79A9E">SİL</b> yazın:</label>
-        <input id="onay" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SİL">
-        <button class="btn dng" id="silBtn" disabled>Hesabımı kalıcı olarak sil</button>
-        <div class="err hide" id="silHata"></div>
       </div>
     </div>
-
   </div>
 </main>
 
@@ -308,6 +369,33 @@ footer .w{width:min(1140px,100% - 36px)}
   }
 
   var MAKS_CIHAZ = 5;
+
+  // ── Sekmeler ──────────────────────────────────────────────────────
+  (function(){
+    var sekmeler = document.querySelectorAll('.side [role=tab]');
+    function sec(t){
+      Array.prototype.forEach.call(sekmeler, function(b){
+        var acik = (b === t);
+        b.setAttribute('aria-selected', acik ? 'true' : 'false');
+        var panel = document.getElementById(b.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !acik;
+      });
+      // Dar ekranda sekmeye basınca içeriğin başına dön.
+      if (window.innerWidth <= 840) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    Array.prototype.forEach.call(sekmeler, function(b){
+      b.addEventListener('click', function(){ sec(b); });
+      b.addEventListener('keydown', function(e){
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var liste = Array.prototype.slice.call(sekmeler);
+        var i = liste.indexOf(b) + (e.key === 'ArrowRight' ? 1 : -1);
+        var hedef = liste[(i + liste.length) % liste.length];
+        hedef.focus(); sec(hedef);
+      });
+    });
+  })();
+
 
   // Hediye ve abonelik ayrı ayrı gelir; ikisinden biri yeterli.
   // Her ikisi de "yok" diye cevap verene kadar tanıtım gösterilmez,
@@ -473,11 +561,13 @@ footer .w{width:min(1140px,100% - 36px)}
   firebase.auth().onAuthStateChanged(function(u){
     if (!u) {
       cikis.classList.remove('hide'); giris.classList.add('hide');
+      document.querySelector('main .w').classList.remove('panel');
       document.body.classList.remove('gold');
       premiumVar = false; cevaplayan = {};
       return;
     }
     cikis.classList.add('hide'); giris.classList.remove('hide');
+    document.querySelector('main .w').classList.add('panel');
 
     $('ad').textContent   = u.displayName || 'İsimsiz hesap';
     $('mail').textContent = u.email || '—';
