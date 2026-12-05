@@ -40,6 +40,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(8,9,10,.88);backdrop-fil
 .hd nav{margin-left:auto;display:flex;gap:2px}
 .hd nav a{padding:7px 11px;font-size:13px;color:var(--mu);text-decoration:none;border-radius:6px}
 .hd nav a:hover{color:var(--tx);background:var(--bg2)}
+.hd nav a.ayri{margin-left:6px;padding-left:15px;border-left:1px solid var(--ln2);border-radius:0 6px 6px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ln2);background:var(--bg2);color:var(--tx);
   padding:9px 15px;border-radius:7px;font-size:13.5px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#333941;background:#14171A}
@@ -182,9 +183,10 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="#ozellikler">Özellikler</a>
       <a href="#kurulum">Kurulum</a>
       <a href="#premium">Premium</a>
+      <a href="#teknik">Teknik</a>
       <a href="#yenilikler">Yenilikler</a>
       <a href="#sss">SSS</a>
-      <a href="hesabim.html">Hesabım</a>
+      <a href="hesabim.html" class="ayri">Hesabım</a>
     </nav>
     <a class="btn pri" href="#indir">İndir</a>
   </div>
@@ -193,7 +195,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
 <main>
 
 <div class="w hero">
-  <span class="tag"><span class="dot"></span><span data-surum data-surum-on="Sürüm ">Sürüm 1.1.8</span> · Android</span>
+  <span class="tag"><span class="dot"></span><span id="heroSurum"></span>Android</span>
   <h1>Kendi listeniz, <em>tek</em> oynatıcıda.</h1>
   <p class="lead">IHS Player içerik sağlamaz. Sizin M3U veya Xtream Codes listenizi alır; telefonda, tablette ve Android TV'de düzgün çalışan bir arayüzle oynatır.</p>
   <div class="cta">
@@ -222,7 +224,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <div class="card">
         <h3>APK dosyası</h3>
         <p>Play Store'un olmadığı cihazlar için doğrudan kurulum. Kurulumdan sonra güncellemeleri elle yapmanız gerekir.</p>
-        <a class="btn" href="indir/IHSPlayer.apk" id="apk" download>APK indir<span data-surum data-surum-on=" · v"> · v1.1.8</span></a>
+        <a class="btn" href="indir/IHSPlayer.apk" id="apk" download>APK indir<span id="apkSurum"></span></a>
       </div>
     </div>
 
@@ -230,9 +232,9 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <table>
         <thead><tr><th>Cihaz</th><th>Kaynak</th><th>Biçim</th><th>Sürüm</th></tr></thead>
         <tbody>
-          <tr><td>Android telefon ve tablet</td><td>Google Play / APK</td><td class="v">apk</td><td class="v">1.1.8</td></tr>
-          <tr><td>Android TV ve Google TV</td><td>Google Play / APK</td><td class="v">apk</td><td class="v">1.1.8</td></tr>
-          <tr><td>TV kutusu (Android 7+)</td><td>APK</td><td class="v">apk</td><td class="v">1.1.8</td></tr>
+          <tr><td>Android telefon ve tablet</td><td>Google Play / APK</td><td class="v">apk</td><td class="v tblSurum">—</td></tr>
+          <tr><td>Android TV ve Google TV</td><td>Google Play / APK</td><td class="v">apk</td><td class="v tblSurum">—</td></tr>
+          <tr><td>TV kutusu (Android 7+)</td><td>APK</td><td class="v">apk</td><td class="v tblSurum">—</td></tr>
         </tbody>
       </table>
     </div>
@@ -385,7 +387,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="pair.html">QR ile Ekle</a>
     </div>
     <p class="disc">IHS Player bir medya oynatıcıdır. Hiçbir kanal, film veya dizi içeriği sağlamaz, barındırmaz ya da dağıtmaz. Uygulamada görüntülenen tüm içerik, kullanıcının kendi eklediği M3U veya Xtream Codes listesinden gelir. Kullandığınız listenin yasal olmasından siz sorumlusunuz.</p>
-    <p class="disc" style="margin-top:14px">© 2026 IHS Player · <span data-surum data-surum-on="Sürüm ">Sürüm 1.1.8</span></p>
+    <p class="disc" style="margin-top:14px">© 2026 IHS Player<span id="altSurum"></span></p>
   </div>
 </footer>
 
@@ -410,6 +412,26 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
   // numarası da buradaki "version" alanından gelir.
   function kacik(t){ var d=document.createElement('div'); d.textContent = t==null?'':String(t); return d.innerHTML; }
 
+  // Sürüm numarası sayfada HİÇBİR YERDE sabit yazılı değil; yalnızca
+  // buradan yazılır. Kaynak yoksa sürüm yazısı hiç görünmez — böylece
+  // henüz yayınlanmamış bir sürüm sitede asla belirmez.
+  var surumYazildi = false;
+  function surumYaz(v){
+    if (!v || surumYazildi) return;
+    surumYazildi = true;
+    var d = document.getElementById('ynDurum');
+    if (d) d.textContent = 'Son sürüm ' + v;
+    var h1 = document.getElementById('heroSurum');
+    if (h1) h1.textContent = 'Sürüm ' + v + ' · ';
+    var a1 = document.getElementById('altSurum');
+    if (a1) a1.textContent = ' · Sürüm ' + v;
+    var k1 = document.getElementById('apkSurum');
+    if (k1) k1.textContent = ' · v' + v;
+    Array.prototype.forEach.call(document.querySelectorAll('.tblSurum'), function(e){
+      e.textContent = v;
+    });
+  }
+
   function yenilikleriYukle(){
     var liste=document.getElementById('ynListe'), durum=document.getElementById('ynDurum');
     if(!liste || typeof firebase==='undefined') return;
@@ -421,7 +443,17 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       messagingSenderId:"845520617681",
       appId:"1:845520617681:android:20be8412907b43f6d805f0"
     });
-    firebase.firestore().collection('announcements').get().then(function(q){
+    var fs = firebase.firestore();
+
+    // Sürüm iki kaynaktan gelebilir. Önceliği uygulamanın kendi bildirdiği
+    // sürüm alır (meta/appVersion): kullanıcılar Play'den güncelledikçe bu
+    // kayıt kendiliğinden ilerler, yani Play'de GERÇEKTEN yayında olan sürümdür.
+    // Bulunamazsa duyurudaki "version" alanına düşülür.
+    fs.collection('meta').doc('appVersion').get().then(function(d){
+      if (d.exists && d.data() && d.data().versionName) surumYaz(d.data().versionName);
+    }).catch(function(){});
+
+    fs.collection('announcements').get().then(function(q){
       var kayit=[];
       q.forEach(function(d){
         var v=d.data()||{};
@@ -438,13 +470,11 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
 
       var sonSurum = '';
       for (var i=0;i<kayit.length;i++){ if(kayit[i].surum){ sonSurum=kayit[i].surum; break; } }
-      if (sonSurum) {
-        durum.textContent = 'Son sürüm ' + sonSurum;
-        // Sayfadaki sürüm yazıları da aynı kaynaktan güncellensin.
-        Array.prototype.forEach.call(document.querySelectorAll('[data-surum]'), function(e){
-          e.textContent = e.getAttribute('data-surum-on') ? (e.getAttribute('data-surum-on') + sonSurum) : sonSurum;
-        });
-      } else { durum.textContent = ''; }
+      // Sürüm numarası HİÇBİR YERDE sabit yazılı değil. Yalnızca duyurudan
+      // gelirse gösterilir; gelmezse sayfada sürüm yazısı hiç çıkmaz. Böylece
+      // henüz yayınlanmamış bir sürüm sitede asla görünmez.
+      if (sonSurum) surumYaz(sonSurum);
+      else if (!surumYazildi) { var dd=document.getElementById('ynDurum'); if (dd) dd.textContent=''; }
 
       var h='<div class="yn">';
       kayit.slice(0,6).forEach(function(k){
