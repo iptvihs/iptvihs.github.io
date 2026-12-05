@@ -104,6 +104,10 @@ footer .w{width:min(1140px,100% - 36px)}
           <span class="v" id="prBitis">—</span>
         </div>
         <div class="row">
+          <span class="k">Abonelik</span>
+          <span class="v"><span class="pill off" id="abDurum">Kontrol ediliyor…</span></span>
+        </div>
+        <div class="row">
           <span class="k">Hesap kimliği</span>
           <span class="v" style="font-family:var(--m);font-size:12px;color:#9AA3AD" id="uid">—</span>
         </div>
@@ -111,8 +115,8 @@ footer .w{width:min(1140px,100% - 36px)}
 
       <p class="msg" id="aciklama"></p>
 
-      <div class="warn">
-        <b>Google Play aboneliği burada görünmez.</b> Bu sayfa yalnızca size tanımlanan <b>hediye</b> Premium hakkını gösterir. Play üzerinden abone olduysanız durumunuzu uygulamada <b>Ayarlar → Premium</b> bölümünden veya Google Play hesabınızdan görebilirsiniz.
+      <div class="warn" id="abUyari">
+        <b>Abonelik bilgisi uygulamadan gelir.</b> Google Play aboneliğiniz, uygulamayı bu hesapla en son açtığınızda kaydedilen bilgiye göre gösterilir. Yeni abone olduysanız uygulamayı bir kez açın, sonra bu sayfayı yenileyin. Aboneliğin kendisi her zaman Google Play hesabınızdan yönetilir.
       </div>
 
       <p class="msg" style="margin-top:16px">Hediye hakkınız yeni tanımlandıysa ve burada görünmüyorsa, <b>Çıkış</b> yapıp tekrar giriş yapın — hak bilgisi giriş sırasında yenilenir.</p>
@@ -130,6 +134,7 @@ footer .w{width:min(1140px,100% - 36px)}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   // Bu anahtar gizli değildir; Firebase web istemcilerinde herkese açık olması
@@ -211,6 +216,36 @@ footer .w{width:min(1140px,100% - 36px)}
         sb.classList.add('hide');
         ac.textContent = 'Bu hesaba tanımlı bir hediye Premium hakkı bulunmuyor. Premium’a Google Play üzerinden abone olabilirsiniz.';
       }
+      // ── Google Play aboneliği ─────────────────────────────────────────
+      // Uygulama, abonelik durumunu users/{uid}/premium/state belgesine yazar
+      // (PremiumMirror). Bu belge yalnızca GÖSTERİM içindir; hak kararı
+      // Google Play ve uygulama tarafından verilir.
+      firebase.firestore().collection('users').doc(u.uid)
+        .collection('premium').doc('state').get()
+        .then(function(snap){
+          var a = $('abDurum');
+          if (!snap.exists) {
+            a.className = 'pill off';
+            a.textContent = 'Kayıt yok';
+            return;
+          }
+          var v = snap.data() || {};
+          if (v.active === true) {
+            var pl = v.plan === 'yearly' ? ' · Yıllık'
+                   : v.plan === 'monthly' ? ' · Aylık' : '';
+            a.className = 'pill on';
+            a.textContent = '● Google Play aboneliği' + pl;
+          } else {
+            a.className = 'pill off';
+            a.textContent = 'Aktif abonelik yok';
+          }
+        })
+        .catch(function(){
+          var a = $('abDurum');
+          a.className = 'pill off';
+          a.textContent = 'Okunamadı';
+        });
+
     }).catch(function(){
       var d = $('prDurum');
       d.className = 'pill off';
