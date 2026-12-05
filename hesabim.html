@@ -104,7 +104,8 @@ h1{margin:0 0 10px;font-size:clamp(26px,5vw,38px);font-weight:700;letter-spacing
 .pl .nm{flex:1;min-width:0}
 .pl .nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .nm span{display:block;font-size:11.5px;color:var(--mu);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .ex{flex:none;font-size:12px;font-weight:600;color:#9AA3AD}
+.pl .ex{flex:none;font-size:12.5px;font-weight:650;color:#9AA3AD;text-align:right;line-height:1.3}
+.pl .ex i{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:var(--dim);margin-top:3px}
 .empty{font-size:13.5px;color:var(--dim);padding:14px 0}
 
 /* ── Premium (altın) durumu ────────────────────────────────────────
@@ -528,26 +529,82 @@ footer .w{width:min(1140px,100% - 36px)}
       });
   }
 
+  // expiryDate alanı tek biçimde saklanmıyor: kimi profilde Unix zaman damgası
+  // ("1817221863"), kimi profilde İngilizce tarih ("August 2, 2027, 2:31 pm"),
+  // kimi profilde boş ya da "Unlimited" olabiliyor. Uygulamadaki
+  // Playlist.expiryInfo() ile aynı sırayı izleyip hepsini tek biçime çeviriyoruz.
+  function tarihAyristir(t){
+    // ISO ve "August 2, 2027" gibi biçimleri tarayıcı zaten anlıyor.
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) return d;
+    // gg.aa.yyyy
+    var m = t.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    // gg/aa/yyyy — önce gün/ay (uygulamadaki sırayla aynı), olmazsa ay/gün
+    m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) {
+      if (+m[1] <= 31 && +m[2] <= 12) return new Date(+m[3], +m[2] - 1, +m[1]);
+      return new Date(+m[3], +m[1] - 1, +m[2]);
+    }
+    return null;
+  }
+
+  function sureCoz(ham){
+    var bos = { etiket: 'Süresiz', tarih: '', renk: '#9AA3AD' };
+    if (ham === undefined || ham === null) return bos;
+    var t = String(ham).trim();
+    if (!t || /^null$/i.test(t) || /^unlimited$/i.test(t) || /^süresiz$/i.test(t)) return bos;
+
+    var sn = null;
+    if (/^\d+$/.test(t)) {
+      sn = parseInt(t, 10);
+      if (sn > 1e12) sn = Math.floor(sn / 1000);   // milisaniye gelmişse
+    } else {
+      // Sondaki saat kısmını at: "August 2, 2027, 2:31 pm" → "August 2, 2027"
+      var temiz = t.replace(/\s*,?\s*\d{1,2}:\d{2}(:\d{2})?\s*(am|pm)?$/i, '').trim();
+      var d = tarihAyristir(temiz);
+      if (d && !isNaN(d.getTime())) sn = Math.floor(d.getTime() / 1000);
+    }
+    if (!sn || sn <= 0) return { etiket: 'Bilinmiyor', tarih: '', renk: '#767F8A' };
+
+    var simdi = Math.floor(Date.now() / 1000);
+    var fark = sn - simdi;
+    var gun = fark > 0 ? Math.floor(fark / 86400) : 0;
+    var tarih = '';
+    try {
+      tarih = new Date(sn * 1000).toLocaleDateString('tr-TR', { day:'2-digit', month:'short', year:'numeric' });
+    } catch(e){}
+
+    if (fark <= 0) return { etiket: 'Süresi doldu', tarih: tarih, renk: '#E07A7F' };
+    if (gun === 0)  return { etiket: 'Bugün bitiyor', tarih: tarih, renk: '#D99A2B' };
+    return { etiket: gun + ' gün', tarih: tarih, renk: gun <= 14 ? '#D99A2B' : '#5BC98A' };
+  }
+
   function profilleriYukle(uid){
     var liste = $('plListe'), say = $('plSay');
     firebase.firestore().collection('users').doc(uid).collection('playlists').get()
       .then(function(q){
-        var h = '', n = 0;
+        var h = '', n = 0, satirlar = [];
         q.forEach(function(d){
           var v = d.data() || {};
           if (v.deleted === true) return;   // silinmiş profiller gösterilmez
+          satirlar.push(v);
+        });
+        // En son eşitlenen profil en üstte görünsün.
+        satirlar.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+        satirlar.forEach(function(v){
           n++;
           var ad = v.name || v.username || 'Adsız profil';
           // Sunucu adresi ve şifre şifreli saklanır; web tarafı çözemez ve
-          // çözmemeli. Yalnızca kullanıcı adı ve bitiş tarihi gösterilir.
+          // çözmemeli. Yalnızca kullanıcı adı ve son güncelleme gösterilir.
           var alt = v.username ? ('Kullanıcı: ' + v.username) : 'Kullanıcı adı yok';
           var gun = zamanYaz(v.updatedAt);
           if (gun) alt += ' · ' + gun;
-          var bit = v.expiryDate && String(v.expiryDate).trim() &&
-                    String(v.expiryDate).toLowerCase() !== 'null' ? v.expiryDate : 'Süresiz';
+          var sure = sureCoz(v.expiryDate);
           h += '<div class="pl"><span class="tag"></span>' +
                '<span class="nm"><b>' + kacik(ad) + '</b><span>' + kacik(alt) + '</span></span>' +
-               '<span class="ex">' + kacik(bit) + '</span></div>';
+               '<span class="ex" style="color:' + sure.renk + '">' + kacik(sure.etiket) +
+               (sure.tarih ? '<i>' + kacik(sure.tarih) + '</i>' : '') + '</span></div>';
         });
         say.textContent = n > 0 ? (n + ' profil') : '';
         liste.innerHTML = n > 0 ? h : '<p class="empty">Buluta yedeklenmiş profil yok. Uygulamada bulut eşitlemeyi açarsanız listeleriniz burada görünür.</p>';
