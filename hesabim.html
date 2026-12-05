@@ -235,7 +235,7 @@ footer .w{width:min(1140px,100% - 36px)}
         <p class="msg" id="aciklama"></p>
 
         <div class="warn" id="abUyari">
-          <b>Abonelik bilgisi uygulamadan gelir.</b> Google Play aboneliğiniz, uygulamayı bu hesapla en son açtığınızda kaydedilen bilgiye göre gösterilir. Yeni abone olduysanız uygulamayı bir kez açın, sonra bu sayfayı yenileyin. Aboneliğin kendisi her zaman Google Play hesabınızdan yönetilir.
+          <b>Abonelik bilgisi uygulamadan gelir.</b> Yeni abone olduysanız uygulamayı bir kez açın, sonra bu sayfayı yenileyin.
         </div>
 
         <p class="msg" style="margin-top:16px">Hediye hakkınız yeni tanımlandıysa ve burada görünmüyorsa, <b>Çıkış</b> yapıp tekrar giriş yapın — hak bilgisi giriş sırasında yenilenir.</p>
@@ -279,17 +279,16 @@ footer .w{width:min(1140px,100% - 36px)}
         <div class="sec"><h2>IPTV profilleri</h2><span class="c" id="plSay">—</span></div>
         <div class="card">
           <div id="plListe"><p class="empty">Yükleniyor…</p></div>
-          <p class="msg" style="margin-top:14px">Bulut eşitlemeyle yedeklenen listeleriniz. <b>Sunucu adresiniz ve şifreniz şifreli saklanır ve bu sayfada hiçbir zaman gösterilmez</b> — tarayıcı bu bilgileri çözemez, yalnızca uygulama çözebilir. Profilleri eklemek, düzenlemek ve silmek uygulamadan yapılır.</p>
-        <p class="msg" style="margin-top:10px">Yayınlar da uygulamada izlenir, tarayıcıda değil. Sebebi: IPTV sunucuları HTTP üzerinden yayın verir ve tarayıcılar güvenli bir sayfada güvensiz video oynatmayı engeller. Yayını kendi sunucumuzdan geçirerek bunu aşabilirdik ama o zaman içeriği biz iletmiş olurduk; bunu yapmıyoruz.</p>
+          <p class="msg" style="margin-top:14px">Sunucu adresi ve şifre şifreli saklanır, burada gösterilmez. Profil ekleme ve silme uygulamadan yapılır.</p>
         </div>
           </div>
 
           <div class="tabpanel" id="s-sync" role="tabpanel" aria-labelledby="t-sync" hidden>
         <div class="sec"><h2>Bulut eşitleme</h2><span class="c" id="syncOzet">—</span></div>
         <div class="card">
-          <div class="row"><span class="k">Yedeklenen</span><span class="v" id="synKanal">—</span></div>
+          <div class="row"><span class="k">Favoriler</span><span class="v" id="synKanal">—</span></div>
           <div class="row"><span class="k">Profiller</span><span class="v" id="synProfil">—</span></div>
-          <div class="row"><span class="k">Cihazlar</span><span class="v" id="synCihaz">—</span></div>
+          <div class="row"><span class="k">Cihaz</span><span class="v" id="synCihaz">—</span></div>
         </div>
           </div>
 
@@ -442,18 +441,28 @@ footer .w{width:min(1140px,100% - 36px)}
     return ref.get().then(function(q){ return q.size; });
   }
 
+  // Profil sayısı TEK yerden gelir: profilleriYukle() listeyi süzdükten sonra
+  // buraya yazar. Eskiden burada koleksiyondaki tüm belgeler sayılıyordu;
+  // silinmiş ve tekrarlı kayıtlar da sayıldığı için Eşitleme sekmesi "39 profil",
+  // Profiller sekmesi "7 profil" diyordu.
+  var profilSayisi = null;
+  function profilSayisiniYaz(){
+    var e = $('synProfil');
+    if (e) e.textContent = (profilSayisi == null) ? 'Okunamadı' : (profilSayisi + ' profil');
+  }
+
   function esitlemeOzeti(uid){
     var kok = firebase.firestore().collection('users').doc(uid);
     Promise.all([
       sayiAl(kok.collection('channels')).catch(function(){ return null; }),
-      sayiAl(kok.collection('playlists')).catch(function(){ return null; }),
       sayiAl(kok.collection('devices')).catch(function(){ return null; })
     ]).then(function(r){
-      var k = r[0], pl = r[1], c = r[2];
-      $('synKanal').textContent  = (k == null) ? 'Okunamadı' : (k === 0 ? 'Henüz yedek yok' : k + ' kayıt (favori ve izleme konumu)');
-      $('synProfil').textContent = (pl == null) ? 'Okunamadı' : (pl + ' profil');
-      $('synCihaz').textContent  = (c == null) ? 'Okunamadı' : (c + ' / ' + MAKS_CIHAZ + ' cihaz');
-      $('syncOzet').textContent  = (k == null) ? '' : (k === 0 ? 'kapalı olabilir' : 'açık');
+      var k = r[0], c = r[1];
+      $('synKanal').textContent = (k == null) ? 'Okunamadı'
+        : (k === 0 ? 'Henüz yedek yok' : k + ' favori ve kaldığın yer');
+      $('synCihaz').textContent = (c == null) ? 'Okunamadı' : (c + ' / ' + MAKS_CIHAZ);
+      $('syncOzet').textContent = (k == null) ? '' : (k === 0 ? 'kapalı olabilir' : 'açık');
+      profilSayisiniYaz();
     });
   }
 
@@ -592,6 +601,16 @@ footer .w{width:min(1140px,100% - 36px)}
         });
         // En son eşitlenen profil en üstte görünsün.
         satirlar.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+        // Aynı profil bulutta birden çok kez kayıtlı olabilir: liste adresi
+        // değiştiğinde yeni bir kayıt oluşur, eskisi silinmeden kalır. Kullanıcı
+        // için bu tek bir profildir, bir kez gösterilir (en yenisi).
+        var gorulen = {};
+        satirlar = satirlar.filter(function(v){
+          var anahtar = (v.name || '') + '|' + (v.username || '');
+          if (gorulen[anahtar]) return false;
+          gorulen[anahtar] = true;
+          return true;
+        });
         satirlar.forEach(function(v){
           n++;
           var ad = v.name || v.username || 'Adsız profil';
@@ -607,11 +626,14 @@ footer .w{width:min(1140px,100% - 36px)}
                (sure.tarih ? '<i>' + kacik(sure.tarih) + '</i>' : '') + '</span></div>';
         });
         say.textContent = n > 0 ? (n + ' profil') : '';
+        profilSayisi = n;           // Eşitleme sekmesi de bu sayıyı kullanır
+        profilSayisiniYaz();
         liste.innerHTML = n > 0 ? h : '<p class="empty">Buluta yedeklenmiş profil yok. Uygulamada bulut eşitlemeyi açarsanız listeleriniz burada görünür.</p>';
       })
       .catch(function(){
         liste.innerHTML = '<p class="empty">Profiller okunamadı.</p>';
         say.textContent = '—';
+        profilSayisi = null; profilSayisiniYaz();
       });
   }
 
