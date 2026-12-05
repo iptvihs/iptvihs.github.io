@@ -222,7 +222,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <div class="card">
         <h3>APK dosyası</h3>
         <p>Play Store'un olmadığı cihazlar için doğrudan kurulum. Kurulumdan sonra güncellemeleri elle yapmanız gerekir.</p>
-        <a class="btn" href="[APK-BAGLANTISI]" id="apk">APK indir · v1.1.8</a>
+        <a class="btn" href="indir/IHSPlayer.apk" id="apk" download>APK indir<span data-surum data-surum-on=" · v"> · v1.1.8</span></a>
       </div>
     </div>
 
@@ -467,6 +467,30 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       durum.textContent='';
     });
   }
+  // APK dosyası henüz yüklenmemişse düğme kırık bir bağlantı göstermesin.
+  // Dosya siteye konduğu anda düğme kendiliğinden çalışır hale gelir.
+  (function(){
+    var a = document.getElementById('apk');
+    if (!a) return;
+    // Yalnızca KESİN 404'te kapat. Ağ hatası, 405 (HEAD kapalı) gibi belirsiz
+    // durumlarda düğmeye dokunma — var olan dosyayı yanlışlıkla gizlemeyelim.
+    fetch(a.getAttribute('href'), { method: 'HEAD' })
+      .then(function(r){ if (r.status === 404) apkYok(); })
+      .catch(function(){ /* belirsiz: düğme çalışır kalsın */ });
+    function apkYok(){
+      a.removeAttribute('href');
+      a.removeAttribute('download');
+      a.textContent = 'APK yakında';
+      a.style.opacity = '.55';
+      a.style.cursor = 'default';
+      var k = a.closest('.card');
+      if (k) {
+        var p = k.querySelector('p');
+        if (p) p.textContent = 'Doğrudan kurulum dosyası henüz yayında değil. Şimdilik Google Play üzerinden kurabilirsiniz.';
+      }
+    }
+  })();
+
   yenilikleriYukle();
 })();
 </script>
