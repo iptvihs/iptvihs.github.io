@@ -135,6 +135,18 @@ summary::before{content:"+";font-family:var(--m);color:var(--ac);flex:none;font-
 details[open] summary::before{content:"−"}
 details p{margin:0;padding:0 18px 16px 42px;font-size:14px;color:var(--mu);line-height:1.6}
 
+/* ── yenilikler (Firestore'dan) ───────────────────────── */
+.yn{border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.yn article{padding:18px 20px;border-bottom:1px solid var(--ln)}
+.yn article:last-child{border-bottom:0}
+.yn .ust{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.yn h3{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.015em}
+.yn .sv{font-family:var(--m);font-size:10px;letter-spacing:.1em;color:var(--ac);
+  border:1px solid rgba(229,72,77,.4);border-radius:5px;padding:3px 7px}
+.yn .tr{font-family:var(--m);font-size:10.5px;color:var(--dim);margin-left:auto}
+.yn p{margin:0;font-size:13.5px;color:var(--mu);line-height:1.55}
+.yn ul{margin:9px 0 0;padding-left:18px;font-size:13.5px;color:#C2C9D1;line-height:1.75}
+
 /* ── alt bilgi ────────────────────────────────────────── */
 footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:var(--mu)}
 .fl{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px}
@@ -170,6 +182,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="#ozellikler">Özellikler</a>
       <a href="#kurulum">Kurulum</a>
       <a href="#premium">Premium</a>
+      <a href="#yenilikler">Yenilikler</a>
       <a href="#sss">SSS</a>
       <a href="hesabim.html">Hesabım</a>
     </nav>
@@ -180,7 +193,7 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
 <main>
 
 <div class="w hero">
-  <span class="tag"><span class="dot"></span>Sürüm 1.1.8 · Android</span>
+  <span class="tag"><span class="dot"></span><span data-surum data-surum-on="Sürüm ">Sürüm 1.1.8</span> · Android</span>
   <h1>Kendi listeniz, <em>tek</em> oynatıcıda.</h1>
   <p class="lead">IHS Player içerik sağlamaz. Sizin M3U veya Xtream Codes listenizi alır; telefonda, tablette ve Android TV'de düzgün çalışan bir arayüzle oynatır.</p>
   <div class="cta">
@@ -338,9 +351,16 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
   </div>
 </section>
 
+<section id="yenilikler">
+  <div class="w">
+    <div class="sh"><span class="mono">07</span><h2>Yenilikler</h2><span class="mono" id="ynDurum" style="flex:none">—</span></div>
+    <div id="ynListe"><p style="color:var(--dim);font-size:13.5px">Yükleniyor…</p></div>
+  </div>
+</section>
+
 <section id="sss">
   <div class="w">
-    <div class="sh"><span class="mono">07</span><h2>Sık sorulan sorular</h2></div>
+    <div class="sh"><span class="mono">08</span><h2>Sık sorulan sorular</h2></div>
     <details><summary>IHS Player kanal veya film veriyor mu?</summary><p>Hayır. Yalnızca sizin eklediğiniz M3U veya Xtream Codes listesini oynatır.</p></details>
     <details><summary>TV'de uzun liste adresini nasıl yazarım?</summary><p>TV'de Ayarlar bölümünden "Telefonla Ekle (QR)" seçeneğini açın, QR kodu telefonunuzla okutun ve bilgileri telefonda girin. TV'deki giriş formu otomatik dolar.</p></details>
     <details><summary>Birden fazla liste ekleyebilir miyim?</summary><p>Evet. Birden fazla liste ekleyip aralarında geçiş yapabilirsiniz; her listenin favorileri ayrı tutulur.</p></details>
@@ -365,10 +385,12 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
       <a href="pair.html">QR ile Ekle</a>
     </div>
     <p class="disc">IHS Player bir medya oynatıcıdır. Hiçbir kanal, film veya dizi içeriği sağlamaz, barındırmaz ya da dağıtmaz. Uygulamada görüntülenen tüm içerik, kullanıcının kendi eklediği M3U veya Xtream Codes listesinden gelir. Kullandığınız listenin yasal olmasından siz sorumlusunuz.</p>
-    <p class="disc" style="margin-top:14px">© 2026 IHS Player · Sürüm 1.1.8</p>
+    <p class="disc" style="margin-top:14px">© 2026 IHS Player · <span data-surum data-surum-on="Sürüm ">Sürüm 1.1.8</span></p>
   </div>
 </footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
 (function(){
   var b=document.getElementById('mb'),n=document.getElementById('nv');
@@ -379,6 +401,73 @@ footer{border-top:1px solid var(--ln);padding:34px 0 46px;font-size:13px;color:v
   n.addEventListener('click',function(e){
     if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false');}
   });
+
+  // ── Yenilikler: uygulamayla AYNI kaynaktan ────────────────────────
+  // Uygulama duyuruları Firestore'daki "announcements" koleksiyonundan
+  // okuyor (WhatsNew.kt). Site de aynı yerden okur; böylece tek yerde
+  // güncelleme yapınca hem uygulama hem site aynı anda değişir.
+  // Google Play'in herkese açık bir sürüm API'si olmadığı için sürüm
+  // numarası da buradaki "version" alanından gelir.
+  function kacik(t){ var d=document.createElement('div'); d.textContent = t==null?'':String(t); return d.innerHTML; }
+
+  function yenilikleriYukle(){
+    var liste=document.getElementById('ynListe'), durum=document.getElementById('ynDurum');
+    if(!liste || typeof firebase==='undefined') return;
+    firebase.initializeApp({
+      apiKey:"AIzaSyARiszynU-DRTF6f2x8zq3p26dQKT0ew-o",
+      authDomain:"ihsplayer.firebaseapp.com",
+      projectId:"ihsplayer",
+      storageBucket:"ihsplayer.firebasestorage.app",
+      messagingSenderId:"845520617681",
+      appId:"1:845520617681:android:20be8412907b43f6d805f0"
+    });
+    firebase.firestore().collection('announcements').get().then(function(q){
+      var kayit=[];
+      q.forEach(function(d){
+        var v=d.data()||{};
+        if(v.enabled===false) return;
+        var ts=0;
+        if(typeof v.createdAt==='number') ts=v.createdAt;
+        else if(v.createdAt && typeof v.createdAt.toDate==='function') ts=v.createdAt.toDate().getTime();
+        else if(typeof v.order==='number') ts=v.order;
+        kayit.push({baslik:v.title||'', govde:v.body||'', notlar:Array.isArray(v.notes)?v.notes:[],
+                    tarih:v.date||'', surum:v.version||'', ts:ts});
+      });
+      if(!kayit.length){ liste.innerHTML='<p style="color:var(--dim);font-size:13.5px">Henüz duyuru yok.</p>'; durum.textContent=''; return; }
+      kayit.sort(function(a,b){ return b.ts-a.ts; });
+
+      var sonSurum = '';
+      for (var i=0;i<kayit.length;i++){ if(kayit[i].surum){ sonSurum=kayit[i].surum; break; } }
+      if (sonSurum) {
+        durum.textContent = 'Son sürüm ' + sonSurum;
+        // Sayfadaki sürüm yazıları da aynı kaynaktan güncellensin.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-surum]'), function(e){
+          e.textContent = e.getAttribute('data-surum-on') ? (e.getAttribute('data-surum-on') + sonSurum) : sonSurum;
+        });
+      } else { durum.textContent = ''; }
+
+      var h='<div class="yn">';
+      kayit.slice(0,6).forEach(function(k){
+        h+='<article><div class="ust">';
+        if(k.surum) h+='<span class="sv">v'+kacik(k.surum)+'</span>';
+        h+='<h3>'+kacik(k.baslik)+'</h3>';
+        if(k.tarih) h+='<span class="tr">'+kacik(k.tarih)+'</span>';
+        h+='</div>';
+        if(k.govde) h+='<p>'+kacik(k.govde)+'</p>';
+        if(k.notlar.length){
+          h+='<ul>';
+          k.notlar.forEach(function(n){ h+='<li>'+kacik(n)+'</li>'; });
+          h+='</ul>';
+        }
+        h+='</article>';
+      });
+      liste.innerHTML = h+'</div>';
+    }).catch(function(){
+      liste.innerHTML='<p style="color:var(--dim);font-size:13.5px">Duyurular şu an yüklenemedi.</p>';
+      durum.textContent='';
+    });
+  }
+  yenilikleriYukle();
 })();
 </script>
 </body>
