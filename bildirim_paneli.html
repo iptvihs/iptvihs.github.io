@@ -1404,11 +1404,19 @@
             topLine.appendChild(badgeEl);
             topLine.appendChild(syncEl);
 
-            if (item.title_en || item.body_en) {
+            if (item.title_en && item.body_en) {
               const enBadge = document.createElement('span');
               enBadge.className = 'rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
               enBadge.textContent = 'TR+EN';
               topLine.appendChild(enBadge);
+            } else if (!item.archived) {
+              // Uygulama EN alanı boşsa Türkçeye düşüyor: İngilizce kullanan
+              // kullanıcı Türkçe metin görür. Bunu listede göstermek şart.
+              const enYok = document.createElement('span');
+              enYok.className = 'rounded-md bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300';
+              enYok.textContent = (!item.title_en && !item.body_en) ? 'EN YOK' : 'EN EKSİK';
+              enYok.title = 'İngilizce alan boş; yabancı kullanıcılar Türkçe metni görür';
+              topLine.appendChild(enYok);
             }
             if (item.target === 'tr') {
               const tEl = document.createElement('span');
@@ -3049,11 +3057,97 @@
         showToast('v1.1.8 yenilikleri (TR + EN) yüklendi');
       });
 
+      // Yayınlanacak belgeleri gözden geçirir, insan okunur uyarı listesi döner.
+      // Her kontrol, uygulama kodunda doğrulanmış bir davranışa dayanıyor.
+      function yayinKontrol(belgeler) {
+        const u = [];
+        const gorulenId = {};
+        let bannerSayisi = 0;
+
+        belgeler.forEach((b) => {
+          const id = String(b.id || '').trim();
+          const ad = (b.title || id || '(başlıksız)').slice(0, 40);
+          const yayinda = b.enabled !== false && !b.archived;
+
+          if (!id) { u.push('Bir kaydın id alanı boş — Firestore belgesi oluşturulamaz.'); return; }
+          gorulenId[id] = (gorulenId[id] || 0) + 1;
+
+          const yenilikKarti = Array.isArray(b.notes) || Array.isArray(b.notes_en);
+
+          if (yayinda && !yenilikKarti) {
+            if (!String(b.title || '').trim()) {
+              u.push('"' + id + '": başlık boş. Uygulama "Duyuru" yazacak.');
+            }
+            // Uygulama EN alanı boşsa Türkçeye düşüyor (WhatsNew.localizedTitle).
+            if (!String(b.title_en || '').trim() || !String(b.body_en || '').trim()) {
+              u.push('"' + ad + '": İngilizce alan eksik. İngilizce kullanan kullanıcılar Türkçe metni görecek.');
+            }
+            if (String(b.title || '').trim().length > 46) {
+              u.push('"' + ad + '": başlık ' + b.title.trim().length + ' karakter. TV ekranında taşabilir (46 üstü riskli).');
+            }
+            if (String(b.body || '').trim().length > 220) {
+              u.push('"' + ad + '": gövde ' + b.body.trim().length + ' karakter. Bildirim kartında kesilebilir.');
+            }
+          }
+
+          if (yayinda && yenilikKarti) {
+            const n = (b.notes || []).filter(x => String(x || '').trim()).length;
+            const ne = (b.notes_en || []).filter(x => String(x || '').trim()).length;
+            if (n === 0 && ne === 0) {
+              u.push('Yenilikler kartının madde listesi boş. Uygulama bu kartı hiç göstermez.');
+            } else if (ne === 0) {
+              u.push('Yenilikler kartının İngilizce maddeleri boş. Yabancı kullanıcılar Türkçe maddeleri görecek.');
+            } else if (n !== ne && n > 0 && ne > 0) {
+              u.push('Yenilikler kartı: ' + n + ' Türkçe madde, ' + ne + ' İngilizce madde. Sayılar tutmuyor.');
+            }
+          }
+
+          if (yayinda && b.important) bannerSayisi++;
+
+          const link = String(b.link || '').trim();
+          if (link && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(link)) {
+            u.push('"' + ad + '": bağlantı geçerli görünmüyor (' + link.slice(0, 40) + '). Tıklayan hiçbir yere gitmez.');
+          }
+
+          const bitis = String(b.end || '').trim();
+          if (yayinda && bitis && /^\d{4}-\d{2}-\d{2}$/.test(bitis)) {
+            const bugun = new Date().toISOString().slice(0, 10);
+            if (bitis < bugun) {
+              u.push('"' + ad + '": bitiş tarihi geçmiş (' + bitis + ') ama kayıt açık. Arşivlemek isteyebilirsin.');
+            }
+          }
+        });
+
+        Object.keys(gorulenId).forEach((id) => {
+          if (gorulenId[id] > 1) {
+            u.push('"' + id + '" id\'si ' + gorulenId[id] + ' kez kullanılmış. Aynı belgenin üzerine yazılır, biri kaybolur.');
+          }
+        });
+
+        if (bannerSayisi > 1) {
+          u.push(bannerSayisi + ' kayıtta "Önemli" açık. Uygulama açılışta her biri için 6 saniyelik banner gösterir; üst üste binerler.');
+        }
+
+        return u;
+      }
+
       publishBtn.addEventListener('click', async () => {
         if (!fbHazir() || !firebase.auth().currentUser) return;
         commitFormDraft(true);
         const belgeler = buildExportJson();
         if (!belgeler.length) { showToast('Yayınlanacak bir şey yok'); return; }
+
+        // ── Yayın öncesi kontrol ────────────────────────────────────────────
+        // Binlerce kullanıcıya gitmeden önce yakalanması gereken hatalar.
+        // Hiçbiri yayını engellemez; onay ister.
+        const uyarilar = yayinKontrol(belgeler);
+        if (uyarilar.length) {
+          const metin = 'YAYIN ÖNCESİ KONTROL — ' + uyarilar.length + ' uyarı\n\n'
+            + uyarilar.map((u, i) => (i + 1) + '. ' + u).join('\n\n')
+            + '\n\nYine de yayınlanacak mı?';
+          if (!confirm(metin)) { showToast('Yayın iptal edildi'); return; }
+        }
+
         publishBtn.disabled = true;
         const eskiMetin = publishBtn.textContent;
         publishBtn.textContent = 'Yayınlanıyor…';
