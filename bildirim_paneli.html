@@ -203,6 +203,15 @@
           </div>
 
           <div>
+            <span class="mb-1.5 block text-xs font-medium text-zinc-400">Hedef Kitle</span>
+            <div id="targetSelector" class="grid grid-cols-3 gap-2">
+              <button type="button" data-target="all" class="target-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Herkes (TR + EN)</button>
+              <button type="button" data-target="tr" class="target-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Sadece Türkiye (TR)</button>
+              <button type="button" data-target="en" class="target-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Sadece Yabancılar (EN)</button>
+            </div>
+          </div>
+
+          <div>
             <label for="notifLink" class="mb-1.5 block text-xs font-medium text-zinc-400">Bağlantı URL <span class="text-zinc-600">(isteğe bağlı)</span></label>
             <input id="notifLink" type="url" placeholder="https://ihsplayertv.site" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
@@ -360,7 +369,7 @@
       <div class="glass-card p-5">
         <div class="mb-2.5 flex items-center justify-between">
           <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Üretilen whatsnew.json</h2>
-          <span class="text-[11px] text-zinc-500">Remote Config: <code class="text-zinc-300">whats_new_json</code></span>
+          <span class="text-[11px] text-zinc-500">Firestore: <code class="text-zinc-300">announcements</code></span>
         </div>
         <pre id="jsonOutput" class="max-h-48 overflow-auto rounded-xl border border-white/5 bg-[#090a0f] p-3 text-[11px] leading-relaxed text-zinc-300"></pre>
       </div>
@@ -402,6 +411,7 @@
             date: 'Bugün',
             date_en: 'Today',
             important: true,
+            target: 'all',
             link: ''
           }
         ]
@@ -429,14 +439,45 @@
       let state = loadState();
       let editingId = null;
       let selectedType = 'update';
+      let selectedTarget = 'all';
       let formImportant = true;
       let formLang = 'tr';
       let notesLang = 'tr';
       let previewLang = 'tr';
       let toastTimer = null;
 
+      function readFormExtra() {
+        const g = (id) => (document.getElementById(id)?.value || '').trim();
+        return {
+          version: g('releaseVersion'),
+          once: !!document.getElementById('advOnce')?.checked,
+          start: g('advStart'),
+          end: g('advEnd'),
+          upTo: g('advUpTo'),
+          from: g('advFrom'),
+          advLink: g('advLink'),
+          advLinkLabel: g('advLinkLabel')
+        };
+      }
+
+      function applyFormExtra(extra) {
+        if (!extra || typeof extra !== 'object') return;
+        const w = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
+        w('releaseVersion', extra.version || '');
+        const oc = document.getElementById('advOnce');
+        if (oc) oc.checked = !!extra.once;
+        w('advStart', extra.start || '');
+        w('advEnd', extra.end || '');
+        w('advUpTo', extra.upTo || '');
+        w('advFrom', extra.from || '');
+        w('advLink', extra.advLink || '');
+        w('advLinkLabel', extra.advLinkLabel || '');
+      }
+
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, extra: readFormExtra() }));
+        } catch (_) {}
       }
 
       function showToast(msg) {
@@ -535,6 +576,7 @@
             body: n.body,
             body_en: n.body_en || '',
             type: n.type || 'info',
+            target: n.target || 'all',
             date: n.date || '',
             date_en: n.date_en || '',
             important: Boolean(n.important),
@@ -564,6 +606,17 @@
         });
       }
 
+      function updateTargetPills() {
+        document.querySelectorAll('.target-pill').forEach(btn => {
+          const active = btn.dataset.target === selectedTarget;
+          btn.className = 'target-pill rounded-xl border px-3 py-2 text-xs font-semibold transition ' + (
+            active
+              ? 'border-sky-500 bg-sky-500/20 text-sky-300 shadow-sm'
+              : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white'
+          );
+        });
+      }
+
       function updatePreview() {
         const tTr = document.getElementById('notifTitle').value.trim();
         const bTr = document.getElementById('notifBody').value.trim();
@@ -574,8 +627,8 @@
 
         const hasDraft = tTr || bTr || tEn || bEn;
         const src = hasDraft
-          ? { title: tTr || 'Başlıksız', title_en: tEn, body: bTr, body_en: bEn, date: dTr || 'Bugün', date_en: dEn || 'Today', type: selectedType, important: formImportant }
-          : (state.notifications[0] || { title: 'v1.1.7 Yayında', title_en: 'v1.1.7 Is Live', body: '', body_en: '', date: 'Bugün', date_en: 'Today', type: 'update', important: true });
+          ? { title: tTr || 'Başlıksız', title_en: tEn, body: bTr, body_en: bEn, date: dTr || 'Bugün', date_en: dEn || 'Today', type: selectedType, target: selectedTarget, important: formImportant }
+          : (state.notifications[0] || { title: 'v1.1.7 Yayında', title_en: 'v1.1.7 Is Live', body: '', body_en: '', date: 'Bugün', date_en: 'Today', type: 'update', target: 'all', important: true });
 
         const isEn = previewLang === 'en';
         const dispTitle = (isEn && src.title_en) ? src.title_en : src.title;
@@ -591,7 +644,15 @@
 
         const bannerEl = document.getElementById('previewBanner');
         const bannerHint = document.getElementById('previewBannerHint');
-        if (src.important) {
+        const srcTarget = (src.target || 'all').toLowerCase();
+        const targetMismatch = (srcTarget === 'tr' && isEn) || (srcTarget === 'en' && !isEn);
+        if (targetMismatch) {
+          bannerEl.classList.add('opacity-25');
+          document.getElementById('previewBannerText').textContent = srcTarget === 'tr'
+            ? 'Yalnızca Türkiye (TR) kullanıcılarına görünür'
+            : 'Visible only to Foreign (EN) users';
+          bannerHint.textContent = srcTarget === 'tr' ? 'Hedef: Sadece TR' : 'Hedef: Sadece EN';
+        } else if (src.important) {
           bannerEl.classList.remove('opacity-25');
           document.getElementById('previewBannerText').textContent = (isEn ? 'New notification · ' : 'Yeni bildirim · ') + dispTitle;
           bannerHint.textContent = isEn ? 'Top-right banner: ON (6s)' : 'Sağ üst banner: Açık (6 sn)';
@@ -650,6 +711,17 @@
               enBadge.className = 'rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
               enBadge.textContent = 'TR+EN';
               topLine.appendChild(enBadge);
+            }
+            if (item.target === 'tr') {
+              const tEl = document.createElement('span');
+              tEl.className = 'rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300';
+              tEl.textContent = 'Sadece TR';
+              topLine.appendChild(tEl);
+            } else if (item.target === 'en') {
+              const tEl = document.createElement('span');
+              tEl.className = 'rounded-md bg-purple-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-purple-300';
+              tEl.textContent = 'Sadece EN';
+              topLine.appendChild(tEl);
             }
             if (item.important) {
               const impEl = document.createElement('span');
@@ -754,9 +826,11 @@
         document.getElementById('notifDateEn').value = item.date_en || '';
         document.getElementById('notifLink').value = item.link || '';
         selectedType = item.type || 'info';
+        selectedTarget = item.target || 'all';
         formImportant = Boolean(item.important);
         document.getElementById('importantToggle').classList.toggle('on', formImportant);
         updateTypePills();
+        updateTargetPills();
         updatePreview();
       }
 
@@ -771,9 +845,11 @@
         document.getElementById('notifDate').value = 'Bugün';
         document.getElementById('notifDateEn').value = 'Today';
         selectedType = 'update';
+        selectedTarget = 'all';
         formImportant = true;
         document.getElementById('importantToggle').classList.add('on');
         updateTypePills();
+        updateTargetPills();
         updatePreview();
       }
 
@@ -820,6 +896,14 @@
         });
       });
 
+      document.querySelectorAll('.target-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTarget = btn.dataset.target || 'all';
+          updateTargetPills();
+          updatePreview();
+        });
+      });
+
       document.getElementById('importantToggle').addEventListener('click', () => {
         formImportant = !formImportant;
         const t = document.getElementById('importantToggle');
@@ -858,7 +942,7 @@
         const link = document.getElementById('notifLink').value.trim();
         if (!title) return;
 
-        const payload = { title, title_en, body, body_en, type: selectedType, date, date_en, important: formImportant, link };
+        const payload = { title, title_en, body, body_en, type: selectedType, target: selectedTarget, date, date_en, important: formImportant, link };
         if (editingId) {
           state.notifications = state.notifications.map(n => n.id === editingId ? { ...n, ...payload } : n);
           showToast('Bildirim güncellendi');
@@ -975,15 +1059,15 @@
         e.target.value = '';
       });
 
-      ['advOnce','advStart','advEnd','advUpTo','advFrom','advLink','advLinkLabel'].forEach(id => {
+      ['advOnce','advStart','advEnd','advUpTo','advFrom','advLink','advLinkLabel','releaseVersion'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('input', () => {
-          document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
-        });
-      });
-
-      document.getElementById('releaseVersion').addEventListener('input', () => {
-        document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+        if (el) {
+          const ev = el.type === 'checkbox' ? 'change' : 'input';
+          el.addEventListener(ev, () => {
+            saveState();
+            document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+          });
+        }
       });
 
       /* ── Firestore'a doğrudan yayınlama ───────────────────────────────────
@@ -1106,11 +1190,19 @@
         const eskiMetin = publishBtn.textContent;
         publishBtn.textContent = 'Yayınlanıyor…';
         try {
-          // Tek toplu yazma: ya hepsi geçer ya hiçbiri. Yarım yayın olmaz.
+          // Tek toplu yazma + silinen belgeleri temizleme: ya hepsi geçer ya hiçbiri.
+          const mevcutSnap = await fsDb.collection('announcements').get();
+          const aktifIdler = new Set();
           const toplu = fsDb.batch();
           belgeler.forEach((b) => {
             const kimlik = String(b.id || '').trim() || ('n_' + Date.now());
+            aktifIdler.add(kimlik);
             toplu.set(fsDb.collection('announcements').doc(kimlik), b, { merge: true });
+          });
+          mevcutSnap.docs.forEach((doc) => {
+            if (!aktifIdler.has(doc.id)) {
+              toplu.delete(doc.ref);
+            }
           });
           await toplu.commit();
           showToast(belgeler.length + ' duyuru yayınlandı');
@@ -1124,9 +1216,14 @@
         }
       });
 
+      try {
+        const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (rawSaved && rawSaved.extra) applyFormExtra(rawSaved.extra);
+      } catch (_) {}
       document.getElementById('notifDate').value = 'Bugün';
       document.getElementById('notifDateEn').value = 'Today';
       updateTypePills();
+      updateTargetPills();
       renderAll();
     })();
   </script>
