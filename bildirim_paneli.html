@@ -585,33 +585,28 @@
             <h2 class="text-base font-bold text-white">Kullanıcı, Cihaz &amp; Hediye Premium Merkezi</h2>
             <p class="text-xs text-zinc-500">Gmail veya UID ile kullanıcı bul; tek tıkla Hediye Premium ver/iptal et, cihaz slotu aç veya hatalı profili sil.</p>
           </div>
-          <span id="cfStatusBadge" class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-400">
-            Cloud Function: Ayarlı Değil
+          <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+            Ücretsiz Spark Modu · Doğrudan Firestore
           </span>
         </div>
         <div class="flex flex-wrap gap-2">
-          <input id="supportUidInp" type="text" placeholder="Gmail (ör: kullanici@gmail.com) veya Kullanıcı UID gir..." class="input-dark flex-1 rounded-xl px-3.5 py-2.5 text-xs font-mono" />
+          <input id="supportUidInp" type="text" placeholder="Kullanıcı UID veya Gmail (v1.1.9+) gir..." class="input-dark flex-1 rounded-xl px-3.5 py-2.5 text-xs font-mono" />
           <button id="supportLookupBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
             Kullanıcıyı Sorgula
           </button>
         </div>
         <div id="supportRecentUids" class="hidden flex-wrap items-center gap-1.5 text-[11px]"></div>
 
-        <!-- Son Kullanıcılar Listesi (Cloud Function) -->
+        <!-- Son Kullanıcılar Listesi (Firestore) -->
         <div id="supportUsersPanel" class="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-zinc-300">Kayıtlı Kullanıcılar <span id="supportUsersCount" class="text-zinc-500"></span></div>
-            <div class="flex items-center gap-2">
-              <button id="goToCfConfigBtn" type="button" class="hidden rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20">
-                Function URL Ekle
-              </button>
-              <button id="loadUsersBtn" type="button" disabled class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
-                Listeyi Yenile
-              </button>
-            </div>
+            <button id="loadUsersBtn" type="button" disabled class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
+              Listeyi Yenile
+            </button>
           </div>
           <div id="supportUsersList" class="max-h-56 overflow-y-auto space-y-1.5 text-xs">
-            <div class="py-2 text-[11px] text-zinc-500">Cloud Function URL tanımlandığında son giriş yapan kullanıcılar burada listelenir.</div>
+            <div class="py-2 text-[11px] text-zinc-500">Listeyi görmek için "Listeyi Yenile"ye bas (v1.1.9+ kullanıcıları otomatik listelenir).</div>
           </div>
         </div>
 
@@ -680,26 +675,7 @@
           meta/appConfig Kaydet &amp; Yayınla
         </button>
       </div>
-
-      <!-- Admin Cloud Function Bağlantısı -->
-      <div class="glass-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-white">Admin Cloud Function API (adminApi)</h2>
-            <p class="text-xs text-zinc-500">Gmail ile arama, kullanıcı listesi ve tek tıkla Hediye Premium yönetimi için deploy ettiğin Function URL'sini buraya kaydet (<code class="text-zinc-300">meta/adminConfig</code>).</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <input id="cfgAdminApiUrl" type="url" placeholder="https://europe-west1-ihsplayer.cloudfunctions.net/adminApi" class="input-dark flex-1 rounded-xl px-3.5 py-2.5 text-xs font-mono" />
-          <button id="saveAdminApiBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
-            Kaydet
-          </button>
-          <button id="testAdminApiBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:cursor-not-allowed disabled:opacity-40">
-            Bağlantıyı Test Et
-          </button>
-        </div>
-      </div>
-    </div>
+</div>
   </main>
 
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-xl border border-white/15 bg-[#191c26] px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
@@ -2108,9 +2084,8 @@
           document.getElementById('tabPanelConfig')?.classList.toggle('hidden', tab !== 'config');
           if (tab === 'config' && fsDb && firebase.auth().currentUser) {
             loadAppConfig(true);
-            loadAdminConfig(true);
           }
-          if (tab === 'support' && fsDb && firebase.auth().currentUser && getAdminApiUrl()) {
+          if (tab === 'support' && fsDb && firebase.auth().currentUser) {
             loadUsersList(true);
           }
         });
@@ -2130,68 +2105,6 @@
           const d = new Date(val);
           return isNaN(d.getTime()) ? 'Bilinmiyor' : d.toLocaleString('tr-TR');
         } catch (_) { return 'Bilinmiyor'; }
-      }
-
-      const ADMIN_API_KEY = 'ihs_admin_api_url';
-      let cachedAdminApiUrl = '';
-      function getAdminApiUrl() {
-        if (cachedAdminApiUrl) return cachedAdminApiUrl;
-        try { cachedAdminApiUrl = (localStorage.getItem(ADMIN_API_KEY) || '').trim(); } catch (_) {}
-        return cachedAdminApiUrl;
-      }
-      function updateCfBadge() {
-        const url = getAdminApiUrl();
-        const badge = document.getElementById('cfStatusBadge');
-        const goBtn = document.getElementById('goToCfConfigBtn');
-        if (badge) {
-          badge.textContent = url ? 'Cloud Function: Bağlı' : 'Cloud Function: Ayarlı Değil';
-          badge.className = url
-            ? 'rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300'
-            : 'rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300';
-        }
-        if (goBtn) goBtn.classList.toggle('hidden', !!url);
-      }
-      async function callAdminApi(action, payload) {
-        const url = getAdminApiUrl();
-        if (!url) throw new Error('no-admin-api');
-        const user = firebase.auth().currentUser;
-        if (!user) throw new Error('not-signed-in');
-        const token = await user.getIdToken();
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
-          body: JSON.stringify(Object.assign({ action }, payload || {}))
-        });
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const err = new Error(data.error || ('HTTP ' + resp.status));
-          err.code = data.error || ('http-' + resp.status);
-          throw err;
-        }
-        return data;
-      }
-      async function loadAdminConfig(silent) {
-        updateCfBadge();
-        if (!fsDb || !firebase.auth().currentUser) return;
-        try {
-          const doc = await fsDb.collection('meta').doc('adminConfig').get();
-          const d = doc.exists ? (doc.data() || {}) : {};
-          const url = (d.admin_api_url || getAdminApiUrl() || '').trim();
-          if (url) {
-            cachedAdminApiUrl = url;
-            try { localStorage.setItem(ADMIN_API_KEY, url); } catch (_) {}
-          }
-          const inp = document.getElementById('cfgAdminApiUrl');
-          if (inp) inp.value = url;
-          updateCfBadge();
-        } catch (e) {
-          if (!silent && e && e.code !== 'permission-denied') {
-            showToast('Admin ayarları okunamadı: ' + (e.code || 'hata'));
-          }
-        }
       }
 
       function escHtml(s) {
@@ -2235,32 +2148,26 @@
         const listEl = document.getElementById('supportUsersList');
         const cntEl = document.getElementById('supportUsersCount');
         const btn = document.getElementById('loadUsersBtn');
-        if (!getAdminApiUrl()) {
-          updateCfBadge();
-          if (!silent) showToast('Önce Uzaktan Ayarlar sekmesinden Function URL kaydet');
-          return;
-        }
+        if (!fsDb || !firebase.auth().currentUser) return;
         if (btn) btn.disabled = true;
         try {
-          const data = await callAdminApi('listUsers', { limit: 50 });
-          const users = Array.isArray(data.users) ? data.users : [];
+          const snap = await fsDb.collection('users').limit(50).get();
+          const users = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()))
+            .sort((a, b) => tsMillis(b.lastSignInAt || b.updatedAt) - tsMillis(a.lastSignInAt || a.updatedAt));
           if (cntEl) cntEl.textContent = '(' + users.length + ')';
           if (!listEl) return;
           listEl.innerHTML = '';
           if (users.length === 0) {
-            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Kayıtlı kullanıcı bulunamadı.</div>';
+            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Henüz users dizininde kullanıcı belgesi yok (mevcut v1.1.8 kullanıcılarını üstten UID ile sorgulayabilirsin).</div>';
             return;
           }
           users.forEach(u => {
             const row = document.createElement('button');
             row.type = 'button';
             row.className = 'flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-left transition hover:border-white/20 hover:bg-white/[0.05]';
-            const giftBadge = u.gift && u.gift.active
-              ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">Hediye Aktif</span>'
-              : '';
             row.innerHTML = '<div class="min-w-0 flex-1">' +
-              '<div class="flex items-center gap-2"><span class="truncate font-semibold text-white">' + escHtml(u.email || u.displayName || u.uid) + '</span>' + giftBadge + '</div>' +
-              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + (u.lastSignInTime ? (' · Son giriş: ' + fmtTs(u.lastSignInTime)) : '') + '</div>' +
+              '<div class="truncate font-semibold text-white">' + escHtml(u.email || u.displayName || u.uid) + '</div>' +
+              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + (u.lastSignInAt ? (' · Son giriş: ' + fmtTs(u.lastSignInAt)) : '') + '</div>' +
               '</div><span class="text-[10px] font-semibold text-zinc-400">İncele &rarr;</span>';
             row.addEventListener('click', () => {
               document.getElementById('supportUidInp').value = u.uid;
@@ -2269,43 +2176,32 @@
             listEl.appendChild(row);
           });
         } catch (e) {
-          if (!silent) showToast('Kullanıcı listesi alınamadı: ' + (e && e.code ? e.code : 'hata'));
+          if (!silent) showToast('Liste alınamadı: ' + (e && e.code ? e.code : 'hata'));
         } finally {
           if (btn) btn.disabled = !firebase.auth().currentUser;
         }
       }
       document.getElementById('loadUsersBtn')?.addEventListener('click', () => loadUsersList(false));
-      document.getElementById('goToCfConfigBtn')?.addEventListener('click', () => {
-        document.querySelector('.admin-tab[data-tab="config"]')?.click();
-      });
 
-      function renderUserHeaderAndGift(authUser, resolvedUid) {
+      function renderUserHeaderAndGift(userDoc, giftDoc, uid) {
         const box = document.getElementById('supportUserHeaderCard');
         if (!box) return;
-        const hasCf = !!getAdminApiUrl();
-        if (!authUser) {
-          box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">' +
-            '<div><div class="text-[10px] uppercase tracking-wider text-zinc-500">Hesap &amp; Hediye Premium</div>' +
-            '<div class="mt-0.5 font-mono text-xs font-semibold text-white">UID: ' + escHtml(resolvedUid) + '</div></div>' +
-            (!hasCf ? '<button id="inlineCfBtn" type="button" class="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20">Hediye &amp; Gmail için Function URL Ekle</button>' : '') +
-            '</div>';
-          document.getElementById('inlineCfBtn')?.addEventListener('click', () => document.querySelector('.admin-tab[data-tab="config"]')?.click());
-          return;
-        }
-        const g = authUser.gift || {};
-        const giftText = g.active
-          ? (g.until === 0 ? 'Aktif · Süresiz Hediye' : ('Aktif · Bitiş: ' + fmtTs(g.until)))
+        const nowSec = Math.floor(Date.now() / 1000);
+        const giftActive = !!(giftDoc && giftDoc.active && (giftDoc.untilEpochSec === 0 || (giftDoc.untilEpochSec && giftDoc.untilEpochSec > nowSec)));
+        const giftText = giftActive
+          ? (giftDoc.untilEpochSec === 0 ? 'Aktif · Süresiz Hediye' : ('Aktif · Bitiş: ' + fmtTs(giftDoc.untilEpochSec)))
           : 'Hediye Premium Yok';
+        const label = (userDoc && (userDoc.email || userDoc.displayName)) ? escHtml(userDoc.email || userDoc.displayName) : ('UID: ' + escHtml(uid));
         box.innerHTML = '<div class="flex flex-wrap items-start justify-between gap-3">' +
           '<div>' +
             '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Kullanıcı Hesabı</div>' +
-            '<div class="mt-0.5 text-sm font-bold text-white">' + escHtml(authUser.email || authUser.displayName || authUser.uid) + '</div>' +
-            '<div class="mt-0.5 font-mono text-[10px] text-zinc-400">UID: ' + escHtml(authUser.uid) +
-            (authUser.lastSignInTime ? (' · Son giriş: ' + fmtTs(authUser.lastSignInTime)) : '') + '</div>' +
+            '<div class="mt-0.5 text-sm font-bold text-white">' + label + '</div>' +
+            '<div class="mt-0.5 font-mono text-[10px] text-zinc-400">UID: ' + escHtml(uid) +
+            (userDoc && userDoc.lastSignInAt ? (' · Son giriş: ' + fmtTs(userDoc.lastSignInAt)) : '') + '</div>' +
           '</div>' +
           '<div class="text-right">' +
-            '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Hediye Premium Durumu</div>' +
-            '<div class="mt-0.5 text-xs font-bold ' + (g.active ? 'text-amber-300' : 'text-zinc-400') + '">' + giftText + '</div>' +
+            '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Hediye Premium (Firestore)</div>' +
+            '<div class="mt-0.5 text-xs font-bold ' + (giftActive ? 'text-amber-300' : 'text-zinc-400') + '">' + giftText + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">' +
@@ -2318,80 +2214,64 @@
             '<option value="0">Süresiz</option>' +
           '</select>' +
           '<button id="giftGrantBtn" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-400">Hediye Ver</button>' +
-          (g.active ? '<button id="giftRevokeBtn" type="button" class="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20">Hediyeyi İptal Et</button>' : '') +
+          (giftActive ? '<button id="giftRevokeBtn" type="button" class="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20">Hediyeyi İptal Et</button>' : '') +
         '</div>';
 
+        const giftRef = fsDb.collection('users').doc(uid).collection('premium').doc('gift');
         document.getElementById('giftGrantBtn')?.addEventListener('click', async () => {
           const daysVal = parseInt(document.getElementById('giftDaysSelect')?.value || '30', 10);
+          const now = Math.floor(Date.now() / 1000);
           try {
-            await callAdminApi('setGiftPremium', { uid: authUser.uid, mode: 'grant', days: daysVal === 0 ? null : daysVal });
-            showToast(daysVal === 0 ? 'Süresiz Hediye Premium verildi' : (daysVal + ' günlük Hediye Premium verildi'));
-            await lookupSupportUser();
-            loadUsersList(true);
+            await giftRef.set({
+              active: true,
+              untilEpochSec: daysVal === 0 ? 0 : now + daysVal * 86400,
+              grantedAt: now,
+              grantedBy: (firebase.auth().currentUser && firebase.auth().currentUser.email) || 'admin',
+              days: daysVal
+            });
+            showToast(daysVal === 0 ? 'Süresiz Hediye Premium yazıldı' : (daysVal + ' günlük Hediye Premium yazıldı'));
+            lookupSupportUser();
           } catch (e) {
-            showToast('Hediye verilemedi: ' + (e && e.code ? e.code : 'hata'));
+            showToast('Hediye yazılamadı: ' + (e && e.code ? e.code : 'hata'));
           }
         });
         document.getElementById('giftRevokeBtn')?.addEventListener('click', async () => {
-          if (!confirm('Bu kullanıcının Hediye Premium yetkisini iptal etmek istediğine emin misin?')) return;
+          if (!confirm('Bu kullanıcının Hediye Premium kaydını silmek istediğine emin misin?')) return;
           try {
-            await callAdminApi('setGiftPremium', { uid: authUser.uid, mode: 'revoke' });
+            await giftRef.delete();
             showToast('Hediye Premium iptal edildi');
-            await lookupSupportUser();
-            loadUsersList(true);
+            lookupSupportUser();
           } catch (e) {
-            showToast('İptal edilemedi: ' + (e && e.code ? e.code : 'hata'));
+            showToast('Silinemedi: ' + (e && e.code ? e.code : 'hata'));
           }
         });
       }
 
-      // Kullanıcı & Cihaz Destek Sorgulama (Gmail veya UID)
+      // Kullanıcı & Cihaz Destek Sorgulama (Spark Doğrudan Firestore)
       async function lookupSupportUser() {
         if (!fsDb || !firebase.auth().currentUser) return;
         const rawQuery = (document.getElementById('supportUidInp')?.value || '').trim();
-        if (!rawQuery) { showToast('Lütfen Gmail adresi veya kullanıcı UID kodunu gir'); return; }
+        if (!rawQuery) { showToast('Lütfen kullanıcı UID veya Gmail gir'); return; }
         const btn = document.getElementById('supportLookupBtn');
         btn.disabled = true;
         try {
-          let authUser = null;
           let uid = rawQuery;
-          let premData = null;
-          let devs = [];
-          let profs = [];
-          let setData = null;
-          let chanCount = 0;
-          let listCount = 0;
+          let userDocData = null;
 
-          if (getAdminApiUrl()) {
-            const res = await callAdminApi('getUserDetail', { query: rawQuery });
-            authUser = res.user || null;
-            uid = authUser ? authUser.uid : rawQuery;
-            premData = res.premiumMirror || null;
-            devs = Array.isArray(res.devices) ? res.devices : [];
-            profs = Array.isArray(res.profiles) ? res.profiles : [];
-            setData = res.settings || null;
-            chanCount = res.counts ? (res.counts.channels || 0) : 0;
-            listCount = res.counts ? (res.counts.lists || 0) : 0;
-          } else {
-            if (rawQuery.includes('@')) {
-              showToast("Gmail ile arama için Uzaktan Ayarlar'dan Function URL kaydet (veya UID gir)");
+          if (rawQuery.includes('@')) {
+            let qSnap = await fsDb.collection('users').where('email', '==', rawQuery.toLowerCase()).limit(1).get();
+            if (qSnap.empty && rawQuery !== rawQuery.toLowerCase()) {
+              qSnap = await fsDb.collection('users').where('email', '==', rawQuery).limit(1).get();
+            }
+            if (qSnap.empty) {
+              showToast("Bu Gmail users dizininde bulunamadı (v1.1.8 için UID gir)");
               return;
             }
-            const userRef = fsDb.collection('users').doc(uid);
-            const [premSnap, devSnap, profSnap, setSnap, chanSnap, listsSnap] = await Promise.all([
-              userRef.collection('premium').doc('state').get(),
-              userRef.collection('devices').get(),
-              userRef.collection('playlists').get(),
-              userRef.collection('settings').doc('app').get(),
-              userRef.collection('channels').get(),
-              userRef.collection('userLists').get()
-            ]);
-            premData = premSnap.exists ? (premSnap.data() || {}) : null;
-            devs = devSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-            profs = profSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-            setData = setSnap.exists ? (setSnap.data() || {}) : null;
-            chanCount = chanSnap.size;
-            listCount = listsSnap.size;
+            uid = qSnap.docs[0].id;
+            userDocData = qSnap.docs[0].data() || {};
+          } else {
+            const uSnap = await fsDb.collection('users').doc(uid).get();
+            if (uSnap.exists) userDocData = uSnap.data() || {};
           }
 
           try {
@@ -2402,8 +2282,26 @@
           } catch (_) {}
 
           const userRef = fsDb.collection('users').doc(uid);
+          const [premSnap, giftSnap, devSnap, profSnap, setSnap, chanSnap, listsSnap] = await Promise.all([
+            userRef.collection('premium').doc('state').get(),
+            userRef.collection('premium').doc('gift').get(),
+            userRef.collection('devices').get(),
+            userRef.collection('playlists').get(),
+            userRef.collection('settings').doc('app').get(),
+            userRef.collection('channels').get(),
+            userRef.collection('userLists').get()
+          ]);
+
+          const premData = premSnap.exists ? (premSnap.data() || {}) : null;
+          const giftData = giftSnap.exists ? (giftSnap.data() || {}) : null;
+          const devs = devSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          const profs = profSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          const setData = setSnap.exists ? (setSnap.data() || {}) : null;
+          const chanCount = chanSnap.size;
+          const listCount = listsSnap.size;
+
           document.getElementById('supportResultBox')?.classList.remove('hidden');
-          renderUserHeaderAndGift(authUser, uid);
+          renderUserHeaderAndGift(userDocData, giftData, uid);
 
           // 1. Abonelik / PremiumMirror
           const pCard = document.getElementById('supportPremCard');
@@ -2512,11 +2410,7 @@
               delProfBtn.addEventListener('click', async () => {
                 if (!confirm('"' + (pr.name || pr.profileName || 'Profil') + '" IPTV profilini buluttan kalıcı olarak silmek istiyor musun?')) return;
                 try {
-                  if (getAdminApiUrl()) {
-                    await callAdminApi('deleteProfile', { uid, profileId: pr.id });
-                  } else {
-                    await userRef.collection('playlists').doc(pr.id).delete();
-                  }
+                  await userRef.collection('playlists').doc(pr.id).delete();
                   showToast('IPTV profili silindi');
                   lookupSupportUser();
                 } catch (e) {
@@ -2539,7 +2433,6 @@
         if (e.key === 'Enter') { e.preventDefault(); lookupSupportUser(); }
       });
       renderRecentUids();
-      updateCfBadge();
 
       // Uzaktan Ayarlar (meta/appConfig)
       async function loadAppConfig(silent) {
@@ -2570,35 +2463,6 @@
           showToast('meta/appConfig yayınlandı');
         } catch (e) {
           showToast('Kaydedilemedi: ' + (e && e.code ? e.code : 'hata'));
-        }
-      });
-
-      document.getElementById('saveAdminApiBtn')?.addEventListener('click', async () => {
-        if (!fsDb || !firebase.auth().currentUser) return;
-        const url = (document.getElementById('cfgAdminApiUrl')?.value || '').trim().replace(/\/+$/, '');
-        cachedAdminApiUrl = url;
-        try { localStorage.setItem(ADMIN_API_KEY, url); } catch (_) {}
-        updateCfBadge();
-        try {
-          await fsDb.collection('meta').doc('adminConfig').set({
-            admin_api_url: url,
-            updatedAt: Math.floor(Date.now() / 1000)
-          }, { merge: true });
-          showToast('Admin Function URL kaydedildi');
-        } catch (e) {
-          showToast('Yerelde kaydedildi (Firestore için meta/adminConfig kuralı ekle)');
-        }
-      });
-      document.getElementById('testAdminApiBtn')?.addEventListener('click', async () => {
-        const url = (document.getElementById('cfgAdminApiUrl')?.value || '').trim().replace(/\/+$/, '');
-        if (!url) { showToast('Önce Function URL yapıştır'); return; }
-        cachedAdminApiUrl = url;
-        try {
-          const res = await callAdminApi('listUsers', { limit: 1 });
-          showToast('Bağlantı başarılı! (' + (res.users ? res.users.length : 0) + ' test kaydı)');
-          updateCfBadge();
-        } catch (e) {
-          showToast('Bağlantı hatası: ' + (e && e.code ? e.code : 'CORS/URL'));
         }
       });
 
@@ -2659,8 +2523,6 @@
           document.getElementById('loadUsersBtn').disabled = !yetkili;
           document.getElementById('loadConfigBtn').disabled = !yetkili;
           document.getElementById('saveConfigBtn').disabled = !yetkili;
-          document.getElementById('saveAdminApiBtn').disabled = !yetkili;
-          document.getElementById('testAdminApiBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
@@ -2689,7 +2551,6 @@
           if (yetkili && autoPulledUid !== user.uid) {
             autoPulledUid = user.uid;
             pullFromFirestore(true);
-            loadAdminConfig(true);
           }
           if (!girdi) autoPulledUid = null;
         });
