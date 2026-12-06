@@ -144,6 +144,9 @@
         <button id="downloadJsonBtn" type="button" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
           İndir
         </button>
+        <button id="restoreBtn" type="button" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20">
+          Geri Al
+        </button>
         <button id="pullBtn" type="button" class="hidden rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
           Firestore'dan Çek
         </button>
@@ -2546,6 +2549,7 @@
           document.getElementById('loadConfigBtn').disabled = !yetkili;
           document.getElementById('saveConfigBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
+          document.getElementById('restoreBtn')?.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
           if (girdi) {
@@ -2704,18 +2708,88 @@
         try {
           const mevcutSnap = await fsDb.collection('announcements').get();
           const aktifIdler = new Set();
+          belgeler.forEach((b) => aktifIdler.add(String(b.id || '').trim() || ('n_' + Date.now())));
+
+          // ── Değişiklik özeti ──────────────────────────────────────────────
+          const canliIdler = new Set(mevcutSnap.docs.map(d => d.id));
+          const yeniler    = [...aktifIdler].filter(id => !canliIdler.has(id));
+          const silinecek  = mevcutSnap.docs.filter(d => !aktifIdler.has(d.id));
+          const kalanlar   = [...aktifIdler].filter(id => canliIdler.has(id));
+
+          /* GÜVENLİK KİLİDİ
+             Bu panel, listede olmayan her canlı belgeyi siler. Temiz bir
+             tarayıcıda (localStorage boş) panel varsayılan durumla açılır;
+             o hâlde Yayınla'ya basmak CANLI DUYURULARIN TAMAMINI silerdi.
+             Bu yüzden: Firestore'dan bir kez çekilmemişse hiçbir şey
+             silinmez, yalnızca ekleme/güncelleme yapılır. */
+          const cekilmemis = !liveSnapshots;
+          let silmeyiAtla = false;
+          if (cekilmemis && silinecek.length) {
+            silmeyiAtla = true;
+          }
+
+          if (silinecek.length && !silmeyiAtla) {
+            const adlar = silinecek.slice(0, 8)
+              .map(d => '• ' + (d.id + ' — ' + ((d.data() || {}).title || '(başlıksız)')))
+              .join('\n');
+            const fazla = silinecek.length > 8 ? '\n… ve ' + (silinecek.length - 8) + ' tane daha' : '';
+            if (!confirm(
+                'YAYIN ÖZETİ\n\n' +
+                'Yeni       : ' + yeniler.length + '\n' +
+                'Güncellenen: ' + kalanlar.length + '\n' +
+                'SİLİNECEK  : ' + silinecek.length + '\n\n' +
+                adlar + fazla + '\n\nDevam edilsin mi?')) {
+              showToast('Yayın iptal edildi');
+              return;
+            }
+          } else if (yeniler.length || kalanlar.length) {
+            if (!confirm('YAYIN ÖZETİ\n\nYeni: ' + yeniler.length +
+                         '\nGüncellenen: ' + kalanlar.length +
+                         (silmeyiAtla ? '\n\n(Firestore\'dan çekilmediği için silme yapılmayacak)' : '') +
+                         '\n\nDevam edilsin mi?')) {
+              showToast('Yayın iptal edildi');
+              return;
+            }
+          }
+
+          // ── Geri alma için yedek ──────────────────────────────────────────
+          // Canlı hâl tek bir belgeye yazılır: 1 belge = 1 yazma, ucuz.
+          const damga = new Date().toISOString().replace(/[:.]/g, '-');
+          try {
+            await fsDb.collection('announcements_history').doc(damga).set({
+              alindi: damga,
+              yonetici: (firebase.auth().currentUser || {}).email || '',
+              belgeler: mevcutSnap.docs.map(d => Object.assign({ id: d.id }, d.data())),
+            });
+          } catch (yedekHata) {
+            if (!confirm('Yedek alınamadı (' + (yedekHata && yedekHata.code) +
+                         ').\nGeri alma mümkün olmayacak. Yine de yayınlansın mı?')) {
+              showToast('Yayın iptal edildi');
+              return;
+            }
+          }
+
           const toplu = fsDb.batch();
           belgeler.forEach((b) => {
             const kimlik = String(b.id || '').trim() || ('n_' + Date.now());
-            aktifIdler.add(kimlik);
             toplu.set(fsDb.collection('announcements').doc(kimlik), b, { merge: true });
           });
-          mevcutSnap.docs.forEach((doc) => {
-            if (!aktifIdler.has(doc.id)) {
-              toplu.delete(doc.ref);
-            }
-          });
+          if (!silmeyiAtla) {
+            silinecek.forEach((doc) => toplu.delete(doc.ref));
+          }
           await toplu.commit();
+
+          // ── Denetim kaydı ─────────────────────────────────────────────────
+          fsDb.collection('admin_log').add({
+            islem: 'duyuru_yayin',
+            yonetici: (firebase.auth().currentUser || {}).email || '',
+            yeni: yeniler.length,
+            guncellenen: kalanlar.length,
+            silinen: silmeyiAtla ? 0 : silinecek.length,
+            silinenIdler: silmeyiAtla ? [] : silinecek.map(d => d.id),
+            yedek: damga,
+            zaman: firebase.firestore.FieldValue.serverTimestamp(),
+          }).catch(() => {});
           liveSnapshots = {};
           state.notifications.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
           liveWhatsNewSnapshot = whatsNewComparable();
@@ -2729,6 +2803,86 @@
         } finally {
           publishBtn.textContent = eskiMetin;
           publishBtn.disabled = !firebase.auth().currentUser;
+        }
+      });
+
+      /* ── Geri alma ────────────────────────────────────────────────────────
+       * Her yayından önce canlı hâl announcements_history altına tek belge
+       * olarak yazılıyor. Burada son 10 yedek listelenir ve seçilen yedek
+       * aynen geri yazılır: yedekte olmayan belgeler silinir, olanlar üzerine
+       * yazılır. Geri alma işlemi de kendi yedeğini alır, yani geri almayı
+       * geri alabilirsin.
+       */
+      document.getElementById('restoreBtn')?.addEventListener('click', async () => {
+        if (!fbHazir() || !firebase.auth().currentUser) return;
+        const btn = document.getElementById('restoreBtn');
+        btn.disabled = true;
+        try {
+          const snap = await fsDb.collection('announcements_history')
+            .orderBy('alindi', 'desc').limit(10).get();
+          if (snap.empty) { showToast('Henüz yedek yok'); return; }
+
+          const liste = snap.docs.map((d, i) => {
+            const v = d.data() || {};
+            const kac = Array.isArray(v.belgeler) ? v.belgeler.length : 0;
+            const t = String(v.alindi || d.id).replace('T', ' ').slice(0, 16).replace(/-/g, (m, o) => o < 8 ? '-' : ':');
+            return (i + 1) + ') ' + t + '  —  ' + kac + ' duyuru';
+          }).join('\n');
+
+          const sec = prompt('GERİ ALINACAK YEDEK\n\n' + liste +
+            '\n\nNumara yaz (1 = en yeni), iptal için boş bırak:');
+          const no = parseInt(sec, 10);
+          if (!Number.isFinite(no) || no < 1 || no > snap.docs.length) { showToast('İptal edildi'); return; }
+
+          const secilen = snap.docs[no - 1];
+          const veri = secilen.data() || {};
+          const geri = Array.isArray(veri.belgeler) ? veri.belgeler : [];
+          if (!confirm('Bu yedeğe dönülecek:\n\n' + (veri.alindi || secilen.id) +
+                       '\n' + geri.length + ' duyuru\n\nŞu andaki hâl önce yedeklenecek. Devam?')) {
+            showToast('İptal edildi'); return;
+          }
+
+          btn.textContent = 'Geri alınıyor…';
+
+          // Geri almanın kendisi de yedeklenir.
+          const mevcut = await fsDb.collection('announcements').get();
+          const damga = new Date().toISOString().replace(/[:.]/g, '-');
+          await fsDb.collection('announcements_history').doc(damga).set({
+            alindi: damga,
+            yonetici: (firebase.auth().currentUser || {}).email || '',
+            not: 'geri alma oncesi',
+            belgeler: mevcut.docs.map(d => Object.assign({ id: d.id }, d.data())),
+          });
+
+          const geriIdler = new Set(geri.map(b => String(b.id)));
+          const toplu = fsDb.batch();
+          geri.forEach((b) => {
+            const kimlik = String(b.id || '').trim();
+            if (!kimlik) return;
+            const kopya = Object.assign({}, b);
+            toplu.set(fsDb.collection('announcements').doc(kimlik), kopya);
+          });
+          mevcut.docs.forEach((d) => { if (!geriIdler.has(d.id)) toplu.delete(d.ref); });
+          await toplu.commit();
+
+          fsDb.collection('admin_log').add({
+            islem: 'duyuru_geri_alma',
+            yonetici: (firebase.auth().currentUser || {}).email || '',
+            yedek: veri.alindi || secilen.id,
+            geriYazilan: geri.length,
+            oncekiYedek: damga,
+            zaman: firebase.firestore.FieldValue.serverTimestamp(),
+          }).catch(() => {});
+
+          showToast(geri.length + ' duyuru geri yazıldı — panele çekiliyor');
+          document.getElementById('pullBtn')?.click();
+        } catch (e) {
+          showToast(e && e.code === 'permission-denied'
+            ? 'Yetki yok (kurallara announcements_history eklendi mi?)'
+            : 'Geri alınamadı: ' + (e && e.code ? e.code : 'hata'));
+        } finally {
+          btn.textContent = 'Geri Al';
+          btn.disabled = false;
         }
       });
 
