@@ -1067,10 +1067,21 @@
             toggleBtn.title = isItemOn ? 'Pasife al' : 'Aktif et';
             toggleBtn.className = 'toggle-track sm green ' + (isItemOn ? 'on' : '');
             toggleBtn.innerHTML = '<span class="toggle-thumb"></span>';
-            toggleBtn.addEventListener('click', () => {
-              state.notifications[idx].enabled = !isItemOn;
+            toggleBtn.addEventListener('click', async () => {
+              const nextVal = !isItemOn;
+              state.notifications[idx].enabled = nextVal;
+              if (fsDb && firebase.auth().currentUser && liveSnapshots && liveSnapshots[item.id]) {
+                try {
+                  await fsDb.collection('announcements').doc(item.id).set({ enabled: state.enabled && nextVal }, { merge: true });
+                  liveSnapshots[item.id] = docComparable(state.notifications[idx]);
+                  lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+                  renderAll();
+                  showToast(nextVal ? 'Canlıda aktif edildi' : 'Canlıda pasife alındı');
+                  return;
+                } catch (_) {}
+              }
               renderAll();
-              showToast(state.notifications[idx].enabled ? 'Bildirim aktif edildi' : 'Bildirim pasife alındı');
+              showToast(nextVal ? 'Bildirim aktif edildi' : 'Bildirim pasife alındı');
             });
 
             topRow.appendChild(left);
@@ -1134,6 +1145,28 @@
               renderAll();
               showToast('Bildirim silindi');
             });
+
+            if (fsDb && firebase.auth().currentUser && liveSnapshots && liveSnapshots[item.id]) {
+              const unpubBtn = document.createElement('button');
+              unpubBtn.type = 'button';
+              unpubBtn.className = 'rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20';
+              unpubBtn.textContent = 'Canlıdan Kaldır';
+              unpubBtn.addEventListener('click', async () => {
+                if (!confirm('"' + item.title + '" bildirimini canlı Firestore\'dan hemen kaldırmak istiyor musun?')) return;
+                try {
+                  await fsDb.collection('announcements').doc(item.id).delete();
+                  delete liveSnapshots[item.id];
+                  state.notifications = state.notifications.filter(n => n.id !== item.id);
+                  if (editingId === item.id) resetForm();
+                  lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+                  renderAll();
+                  showToast('Bildirim canlıdan kaldırıldı');
+                } catch (e) {
+                  showToast('Kaldırılamadı: ' + (e && e.code ? e.code : 'hata'));
+                }
+              });
+              actions.appendChild(unpubBtn);
+            }
 
             actions.appendChild(upBtn);
             actions.appendChild(downBtn);
@@ -1659,7 +1692,10 @@
           const snap = await fsDb.collection('announcements').get();
           const hepsi = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           if (hepsi.length === 0) {
-            if (!silent) showToast('Firestore koleksiyonu boş');
+            liveSnapshots = {};
+            lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+            renderAll();
+            if (!silent) showToast('Firestore koleksiyonu şu an boş');
             return;
           }
           const ana = hepsi.find(x => x.id === 'whatsnew' || Array.isArray(x.notes)) || {};
