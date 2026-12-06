@@ -163,7 +163,8 @@
         <span id="liveSyncText" class="font-medium text-zinc-300">Firestore bağlantısı bekleniyor (giriş yapınca canlı liste çekilir)</span>
         <span id="unsavedBadge" class="hidden rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Yayınlanmamış değişiklik var</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="liveAppVerBadge" class="hidden rounded-lg border border-sky-500/25 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300"></span>
         <button id="refreshLiveBtn" type="button" class="hidden rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-white/25 hover:text-white">
           Canlıyı Yenile
         </button>
@@ -534,6 +535,40 @@
             <span class="text-[11px] text-zinc-500">Firestore: <code class="text-zinc-300">announcements</code></span>
           </div>
           <pre id="jsonOutput" class="max-h-48 overflow-auto rounded-xl border border-white/5 bg-[#090a0f] p-3 text-[11px] leading-relaxed text-zinc-300"></pre>
+        </div>
+
+        <!-- Bakım Modu & Hediye Premium Yardımcısı -->
+        <div class="glass-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Hızlı Sistem Araçları</h2>
+              <p class="text-[11px] text-zinc-500">Tek tık bakım duyurusu ve Hediye Premium komut üretici</p>
+            </div>
+            <button id="quickMaintBtn" type="button" disabled class="rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40">
+              Bakım Modu Aç/Kapat
+            </button>
+          </div>
+
+          <div class="border-t border-white/5 pt-3.5 space-y-2.5">
+            <div class="text-xs font-semibold text-zinc-300">Hediye Premium Komut Üretici <span class="text-[10px] font-normal text-zinc-500">(PC'de HEDIYE.bat / hediye.py için)</span></div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <input id="giftEmailInp" type="text" placeholder="ornek@gmail.com" class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2" />
+              <select id="giftActionSel" class="input-dark rounded-xl px-3 py-2 text-xs">
+                <option value="30">30 Gün</option>
+                <option value="90">90 Gün</option>
+                <option value="365">365 Gün (1 Yıl)</option>
+                <option value="">Süresiz</option>
+                <option value="durum">Durum Sorgula</option>
+                <option value="iptal">Hediyeyi İptal Et</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <code id="giftCmdPreview" class="flex-1 truncate rounded-xl border border-white/5 bg-[#090a0f] px-3 py-2 text-[11px] text-emerald-300">python admin/hediye.py ornek@gmail.com 30</code>
+              <button id="copyGiftCmdBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">
+                Kopyala
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -1883,10 +1918,35 @@
       const pullBtn = document.getElementById('pullBtn');
       const authWho = document.getElementById('authWho');
 
+      async function pullLiveAppVersion() {
+        if (!fbHazir() || !fsDb) return;
+        try {
+          const doc = await fsDb.collection('meta').doc('appVersion').get();
+          const badge = document.getElementById('liveAppVerBadge');
+          if (!badge) return;
+          if (!doc.exists) {
+            badge.classList.add('hidden');
+            return;
+          }
+          const d = doc.data() || {};
+          const vName = d.versionName || '?';
+          const vCode = d.versionCode || '?';
+          const dt = d.updatedAt ? (' · ' + new Date(d.updatedAt * 1000).toLocaleDateString('tr-TR')) : '';
+          badge.textContent = "Play'de Aktif Sürüm: v" + vName + " (" + vCode + ")" + dt;
+          badge.classList.remove('hidden');
+          const rv = document.getElementById('releaseVersion');
+          if (rv && !rv.value.trim() && vName !== '?') {
+            rv.value = vName;
+            saveState();
+          }
+        } catch (_) {}
+      }
+
       async function pullFromFirestore(silent) {
         if (!fbHazir()) return;
         pullBtn.disabled = true;
         try {
+          pullLiveAppVersion();
           const snap = await fsDb.collection('announcements').get();
           const hepsi = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           if (hepsi.length === 0) {
@@ -1937,6 +1997,7 @@
           publishBtn.disabled = !yetkili;
           document.getElementById('addAndPublishBtn').disabled = !yetkili;
           document.getElementById('publishWhatsNewBtn').disabled = !yetkili;
+          document.getElementById('quickMaintBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
@@ -1988,6 +2049,64 @@
 
       pullBtn.addEventListener('click', () => pullFromFirestore(false));
       document.getElementById('refreshLiveBtn')?.addEventListener('click', () => pullFromFirestore(false));
+
+      // Tek tık Bakım Modu Aç/Kapat (announcements/system_maintenance belgesi)
+      document.getElementById('quickMaintBtn')?.addEventListener('click', async () => {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        const existingIdx = state.notifications.findIndex(n => n.id === 'system_maintenance');
+        const currentlyLive = existingIdx >= 0 && !state.notifications[existingIdx].archived && state.notifications[existingIdx].enabled !== false;
+        const nextActive = !currentlyLive;
+        const maintDoc = {
+          id: 'system_maintenance',
+          enabled: nextActive,
+          archived: !nextActive,
+          title: 'Planlı Bakım Çalışması',
+          title_en: 'Scheduled Maintenance',
+          body: 'Sunucu iyileştirmeleri nedeniyle kısa süreli kesinti yaşanabilir. Anlayışınız için teşekkürler.',
+          body_en: 'Brief service interruptions may occur during server improvements. Thank you for your patience.',
+          type: 'maintenance',
+          target: 'all',
+          platform: 'all',
+          version_mode: 'all',
+          version_target: '',
+          start: '',
+          end: '',
+          date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }),
+          date_en: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          important: true,
+          link: '',
+          createdAt: Date.now(),
+          order: Math.floor(Date.now() / 1000)
+        };
+        try {
+          await fsDb.collection('announcements').doc('system_maintenance').set(maintDoc, { merge: true });
+          if (existingIdx >= 0) state.notifications[existingIdx] = maintDoc;
+          else state.notifications.unshift(maintDoc);
+          if (!liveSnapshots) liveSnapshots = {};
+          liveSnapshots['system_maintenance'] = docComparable(maintDoc);
+          lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+          renderAll();
+          showToast(nextActive ? 'Bakım modu duyurusu yayına alındı' : 'Bakım modu kapatılıp arşive alındı');
+        } catch (e) {
+          showToast('İşlem başarısız: ' + (e && e.code ? e.code : 'hata'));
+        }
+      });
+
+      function updateGiftCmd() {
+        const email = (document.getElementById('giftEmailInp')?.value || '').trim() || 'ornek@gmail.com';
+        const act = document.getElementById('giftActionSel')?.value ?? '30';
+        const cmd = act ? ('python admin/hediye.py ' + email + ' ' + act) : ('python admin/hediye.py ' + email);
+        const out = document.getElementById('giftCmdPreview');
+        if (out) out.textContent = cmd;
+      }
+      document.getElementById('giftEmailInp')?.addEventListener('input', updateGiftCmd);
+      document.getElementById('giftActionSel')?.addEventListener('change', updateGiftCmd);
+      document.getElementById('copyGiftCmdBtn')?.addEventListener('click', async () => {
+        const cmd = document.getElementById('giftCmdPreview')?.textContent || '';
+        try { await navigator.clipboard.writeText(cmd); showToast('Komut kopyalandı'); }
+        catch (_) { prompt('Kopyala:', cmd); }
+      });
+      pullLiveAppVersion();
       document.getElementById('publishWhatsNewBtn')?.addEventListener('click', () => document.getElementById('publishBtn').click());
       document.getElementById('fillV118NotesBtn')?.addEventListener('click', () => {
         state.title = defaultState.title;
