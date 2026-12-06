@@ -5,29 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>İHS Admin · Tam Bildirim &amp; Yayın Yönetim Paneli</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    // İHS tema: soğuk zinc grileri sıcak taş tonlarına çevrilir, böylece
-    // panelde yazılı yüzlerce text-zinc-* / border-zinc-* sınıfı tek yerden
-    // markaya uyar. Sınıf isimleri değişmediği için hiçbir işlev bozulmaz.
-    window.tailwind = window.tailwind || {};
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            zinc: {
-              50: '#FAF8F4', 100: '#F2EFE8', 200: '#E2DCD0', 300: '#C8C0B1',
-              400: '#A49B8C', 500: '#8C8374', 600: '#6B6456', 700: '#4A443A',
-              800: '#2C2822', 900: '#1C1A16', 950: '#14130F'
-            },
-            ihs: {
-              altin: '#D8B46A', altinAcik: '#E6C98A', altinKoyu: '#B8944A',
-              murekkep: '#14130F', yuzey: '#1C1A16', cizgi: '#302B23'
-            }
-          }
-        }
-      }
-    };
-  </script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -136,76 +113,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-<style id="ihs-tema">
-  /* ═══════════════ İHS panel teması ═══════════════
-     Sınıfları değiştirmek yerine üzerine yazıyor: işlevlere dokunulmuyor.
-       · Netflix kırmızısı → İHS altını (yazı rengi de koyuya çevrilir)
-       · 10-11px mikro yazılar telefonda okunabilir boyuta çıkar
-       · Dokunma alanları en az 44px
-       · Soğuk siyah → sıcak mürekkep zemin, tek kenarlık tonu
-     Tailwind CDN'den sonra çalışması için !important kullanılıyor. */
-
-  html, body { background: #14130F !important; }
-  body { color: #F2EFE8 !important; -webkit-text-size-adjust: 100%; }
-
-  /* Altın vurgu: markaya uymayan kırmızının yerine */
-  [class*="bg-[#e50914]"] {
-    background: linear-gradient(180deg, #E0BE78 0%, #D8B46A 100%) !important;
-    color: #1A1712 !important;
-    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -8px rgba(216,180,106,.55) !important;
-  }
-  [class*="bg-[#e50914]"]:hover { background: #E6C98A !important; }
-  [class*="bg-[#e50914]"]:disabled { background: #3A342A !important; color: #8C8374 !important; box-shadow: none !important; }
-  [class*="text-[#e50914]"] { color: #D8B46A !important; }
-  [class*="border-[#e50914]"] { border-color: #D8B46A !important; }
-
-  /* Okunabilir tipografi: telefonda 10px kabul edilemez */
-  .text-\[9px\]  { font-size: 11px !important; }
-  .text-\[10px\] { font-size: 12px !important; letter-spacing: .2px; }
-  .text-\[11px\] { font-size: 12.5px !important; }
-  .text-xs        { font-size: 13.5px !important; line-height: 1.45 !important; }
-  .text-sm        { font-size: 14.5px !important; }
-  .text-base      { font-size: 16.5px !important; }
-
-  /* Yüzeyler: kart üstüne kart yerine tek net katman */
-  [class*="bg-white/[0.02"], [class*="bg-white/[0.025"], [class*="bg-white/[0.03"] {
-    background: #1C1A16 !important;
-  }
-  [class*="bg-white/[0.04"], [class*="bg-white/[0.05"], [class*="bg-white/[0.06"] {
-    background: #232019 !important;
-  }
-  [class*="border-white/5"], [class*="border-white/10"], [class*="border-white/[0.0"] {
-    border-color: #302B23 !important;
-  }
-  [class*="hover:border-white/2"]:hover, [class*="hover:border-white/3"]:hover {
-    border-color: #4A4234 !important;
-  }
-
-  /* Dokunma alanları */
-  button, select, input[type="text"], input[type="url"], input[type="number"],
-  input[type="date"], textarea, .admin-tab { min-height: 44px; }
-  button.ihs-mini, .ihs-row button { min-height: 32px; }
-  input, select, textarea { font-size: 15px !important; }
-
-  /* Sekme çubuğu: telefonda kaydırılabilir, sıkışmaz */
-  nav.flex { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  nav.flex::-webkit-scrollbar { display: none; }
-  .admin-tab { white-space: nowrap; }
-
-  /* Başlıklar biraz daha otoriter */
-  h1 { letter-spacing: -0.4px; }
-  h2 { letter-spacing: -0.2px; }
-
-  .input-dark:focus { outline: 2px solid #D8B46A !important; outline-offset: 1px; border-color: #D8B46A !important; }
-
-  /* Uzun UID'ler telefonda yatay kaydırma açmasın */
-  .ihs-row { display: flex; flex-wrap: wrap; align-items: center;
-             justify-content: space-between; column-gap: 8px; min-width: 0; }
-  .ihs-row > .ihs-uid { min-width: 0; flex: 1 1 140px;
-                        overflow-wrap: anywhere; word-break: break-all; }
-  .ihs-row > .ihs-val { flex: 0 0 auto; }
-  #giftOut pre, #supportResultBox pre { overflow-x: auto; white-space: pre; max-width: 100%; }
-</style>
 </head>
 <body class="antialiased selection:bg-red-600/30 selection:text-white">
   <header class="sticky top-0 z-30 border-b border-white/5 bg-[#0b0c10]/90 backdrop-blur-md">
