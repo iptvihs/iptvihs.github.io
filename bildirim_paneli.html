@@ -171,6 +171,20 @@
       </div>
     </section>
 
+    <!-- Admin Sekmeleri -->
+    <nav class="flex flex-wrap items-center gap-2">
+      <button type="button" data-tab="notifs" class="admin-tab rounded-xl bg-[#e50914] px-4 py-2 text-xs font-bold text-white shadow-sm">
+        Bildirimler &amp; Yenilikler
+      </button>
+      <button type="button" data-tab="support" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
+        Kullanıcı &amp; Cihaz Desteği
+      </button>
+      <button type="button" data-tab="config" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
+        Uzaktan Ayarlar (meta/appConfig)
+      </button>
+    </nav>
+
+    <div id="tabPanelNotifs" class="space-y-5">
     <!-- Özet KPI Satırı -->
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="glass-card px-4 py-3">
@@ -537,12 +551,12 @@
           <pre id="jsonOutput" class="max-h-48 overflow-auto rounded-xl border border-white/5 bg-[#090a0f] p-3 text-[11px] leading-relaxed text-zinc-300"></pre>
         </div>
 
-        <!-- Bakım Modu & Hediye Premium Yardımcısı -->
+        <!-- Hızlı Canlı Sistem Kontrolleri -->
         <div class="glass-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-white">Hızlı Sistem Araçları</h2>
-              <p class="text-[11px] text-zinc-500">Tek tık bakım duyurusu ve Hediye Premium komut üretici</p>
+              <h2 class="text-sm font-bold text-white">Hızlı Canlı Kontroller</h2>
+              <p class="text-[11px] text-zinc-500">Doğrudan Firestore'a etki eden tek tık aksiyonlar</p>
             </div>
             <button id="quickMaintBtn" type="button" disabled class="rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40">
               Bakım Modu Aç/Kapat
@@ -550,27 +564,78 @@
           </div>
 
           <div class="border-t border-white/5 pt-3.5 space-y-2.5">
-            <div class="text-xs font-semibold text-zinc-300">Hediye Premium Komut Üretici <span class="text-[10px] font-normal text-zinc-500">(PC'de HEDIYE.bat / hediye.py için)</span></div>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <input id="giftEmailInp" type="text" placeholder="ornek@gmail.com" class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2" />
-              <select id="giftActionSel" class="input-dark rounded-xl px-3 py-2 text-xs">
-                <option value="30">30 Gün</option>
-                <option value="90">90 Gün</option>
-                <option value="365">365 Gün (1 Yıl)</option>
-                <option value="">Süresiz</option>
-                <option value="durum">Durum Sorgula</option>
-                <option value="iptal">Hediyeyi İptal Et</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2">
-              <code id="giftCmdPreview" class="flex-1 truncate rounded-xl border border-white/5 bg-[#090a0f] px-3 py-2 text-[11px] text-emerald-300">python admin/hediye.py ornek@gmail.com 30</code>
-              <button id="copyGiftCmdBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">
-                Kopyala
+            <div class="text-xs font-semibold text-zinc-300">Eski Sürümlere Güncelleme Uyarısı <span class="text-[10px] font-normal text-zinc-500">(hedef altındaki tüm cihazlara)</span></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="quickUpdVerInp" type="text" value="1.1.8" placeholder="1.1.8" class="input-dark w-24 rounded-xl px-3 py-2 text-xs" />
+              <button id="quickUpdBtn" type="button" disabled class="flex-1 rounded-xl border border-red-500/35 bg-red-600/15 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-600/25 disabled:cursor-not-allowed disabled:opacity-40">
+                Güncelleme Uyarısını Yayınla / Kapat
               </button>
             </div>
           </div>
         </div>
       </section>
+    </div>
+    </div>
+
+    <!-- Sekme 2: Kullanıcı & Cihaz Desteği -->
+    <div id="tabPanelSupport" class="hidden space-y-5">
+      <div class="glass-card p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Kullanıcı &amp; Cihaz Destek Sorgulama</h2>
+          <p class="text-xs text-zinc-500">Destek isteyen kullanıcının UID kodunu girip kayıtlı cihazlarını ve abonelik yansımasını gör, takılı cihaz slotunu tek tıkla aç.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="supportUidInp" type="text" placeholder="Kullanıcı UID (Hesabım sayfasındaki Hesap kimliği)" class="input-dark flex-1 rounded-xl px-3.5 py-2.5 text-xs" />
+          <button id="supportLookupBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
+            Kullanıcıyı Sorgula
+          </button>
+        </div>
+        <div id="supportResultBox" class="hidden space-y-4 border-t border-white/5 pt-4">
+          <div id="supportPremCard" class="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs"></div>
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Kayıtlı Cihazlar (<span id="supportDevCount">0</span> / 5)</h3>
+            </div>
+            <div id="supportDevicesList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekme 3: Uzaktan Ayarlar (meta/appConfig) -->
+    <div id="tabPanelConfig" class="hidden space-y-5">
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Uzaktan Uygulama Ayarları (meta/appConfig)</h2>
+            <p class="text-xs text-zinc-500">Destek bağlantısı, web sitesi ve minimum sürüm bilgisini Firestore üzerinden yönet.</p>
+          </div>
+          <button id="loadConfigBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
+            Firestore'dan Çek
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label for="cfgSupportUrl" class="mb-1.5 block text-xs font-medium text-zinc-400">Destek / İletişim URL</label>
+            <input id="cfgSupportUrl" type="url" placeholder="https://ihsplayertv.site/destek" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs" />
+          </div>
+          <div>
+            <label for="cfgWebsiteUrl" class="mb-1.5 block text-xs font-medium text-zinc-400">Resmi Web Sitesi</label>
+            <input id="cfgWebsiteUrl" type="url" placeholder="https://ihsplayertv.site" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs" />
+          </div>
+          <div>
+            <label for="cfgMinCode" class="mb-1.5 block text-xs font-medium text-zinc-400">Minimum Desteklenen versionCode</label>
+            <input id="cfgMinCode" type="number" min="0" placeholder="0 (zorunlu güncelleme kapalı)" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs" />
+          </div>
+          <div>
+            <label for="cfgStoreUrl" class="mb-1.5 block text-xs font-medium text-zinc-400">Google Play Mağaza Linki</label>
+            <input id="cfgStoreUrl" type="url" placeholder="https://play.google.com/store/apps/details?id=com.ihsplayer" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-xs" />
+          </div>
+        </div>
+        <button id="saveConfigBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
+          meta/appConfig Kaydet &amp; Yayınla
+        </button>
+      </div>
     </div>
   </main>
 
@@ -1239,10 +1304,15 @@
 
             left.appendChild(topLine);
             left.appendChild(bodyEl);
-            if (item.createdAt) {
+            const vCount = Number(item.views || 0);
+            const cCount = Number(item.clicks || 0);
+            if (item.createdAt || vCount > 0 || cCount > 0) {
               const dtEl = document.createElement('div');
-              dtEl.className = 'mt-1 text-[10px] text-zinc-500';
-              dtEl.textContent = 'Kayıt: ' + new Date(item.createdAt).toLocaleString('tr-TR');
+              dtEl.className = 'mt-1 flex flex-wrap items-center gap-2 text-[10px] text-zinc-500';
+              const parts = [];
+              if (item.createdAt) parts.push('Kayıt: ' + new Date(item.createdAt).toLocaleString('tr-TR'));
+              if (vCount > 0 || cCount > 0) parts.push('Okunma: ' + vCount + ' · Tıklanma: ' + cCount);
+              dtEl.textContent = parts.join('  |  ');
               left.appendChild(dtEl);
             }
 
@@ -1946,7 +2016,121 @@
         if (!fbHazir()) return;
         pullBtn.disabled = true;
         try {
-          pullLiveAppVersion();
+          // Admin Sekme Geçişi
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.admin-tab').forEach(b => {
+            const on = b.dataset.tab === tab;
+            b.className = on
+              ? 'admin-tab rounded-xl bg-[#e50914] px-4 py-2 text-xs font-bold text-white shadow-sm'
+              : 'admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white';
+          });
+          document.getElementById('tabPanelNotifs')?.classList.toggle('hidden', tab !== 'notifs');
+          document.getElementById('tabPanelSupport')?.classList.toggle('hidden', tab !== 'support');
+          document.getElementById('tabPanelConfig')?.classList.toggle('hidden', tab !== 'config');
+          if (tab === 'config' && fsDb && firebase.auth().currentUser) loadAppConfig(true);
+        });
+      });
+
+      // Kullanıcı & Cihaz Destek Sorgulama
+      async function lookupSupportUser() {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        const uid = (document.getElementById('supportUidInp')?.value || '').trim();
+        if (!uid) { showToast('Lütfen kullanıcı UID kodunu gir'); return; }
+        const btn = document.getElementById('supportLookupBtn');
+        btn.disabled = true;
+        try {
+          const userRef = fsDb.collection('users').doc(uid);
+          const [premSnap, devSnap] = await Promise.all([
+            userRef.collection('premium').doc('state').get(),
+            userRef.collection('devices').get()
+          ]);
+          const box = document.getElementById('supportResultBox');
+          box?.classList.remove('hidden');
+
+          const pCard = document.getElementById('supportPremCard');
+          if (premSnap.exists) {
+            const pd = premSnap.data() || {};
+            const active = Boolean(pd.active);
+            const plan = pd.plan ? (' (' + pd.plan + ')') : '';
+            const exp = pd.expiresAtEpochSec ? (' · Bitiş: ' + new Date(pd.expiresAtEpochSec * 1000).toLocaleDateString('tr-TR')) : '';
+            pCard.innerHTML = '<div class="font-bold text-white">PremiumMirror Durumu: ' +
+              (active ? '<span class="text-emerald-400">Aktif' + plan + '</span>' : '<span class="text-zinc-400">Ücretsiz / Pasif</span>') +
+              exp + '</div>';
+          } else {
+            pCard.innerHTML = '<div class="text-zinc-400">Bu kullanıcı için kayıtlı abonelik yansıması (users/' + uid + '/premium/state) bulunamadı.</div>';
+          }
+
+          const devs = devSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          document.getElementById('supportDevCount').textContent = String(devs.length);
+          const listEl = document.getElementById('supportDevicesList');
+          listEl.innerHTML = '';
+          if (devs.length === 0) {
+            listEl.innerHTML = '<div class="rounded-xl border border-dashed border-white/10 py-4 text-center text-xs text-zinc-500">Kayıtlı cihaz yok.</div>';
+          } else {
+            devs.forEach(dev => {
+              const row = document.createElement('div');
+              row.className = 'flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3.5 py-2.5 text-xs';
+              const info = document.createElement('div');
+              info.innerHTML = '<div class="font-semibold text-white">' + (dev.name || dev.model || dev.id) + '</div>' +
+                '<div class="text-[10px] text-zinc-500">ID: ' + dev.id + (dev.lastSeen ? (' · Son: ' + new Date(dev.lastSeen).toLocaleString('tr-TR')) : '') + '</div>';
+              const rm = document.createElement('button');
+              rm.type = 'button';
+              rm.className = 'rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20';
+              rm.textContent = 'Slotu Sil';
+              rm.addEventListener('click', async () => {
+                if (!confirm('Bu cihaz kaydını silip slot açmak istiyor musun?')) return;
+                await userRef.collection('devices').doc(dev.id).delete();
+                showToast('Cihaz slotu silindi');
+                lookupSupportUser();
+              });
+              row.appendChild(info);
+              row.appendChild(rm);
+              listEl.appendChild(row);
+            });
+          }
+        } catch (e) {
+          showToast('Sorgulanamadı: ' + (e && e.code ? e.code : 'yetki/hata'));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      document.getElementById('supportLookupBtn')?.addEventListener('click', lookupSupportUser);
+
+      // Uzaktan Ayarlar (meta/appConfig)
+      async function loadAppConfig(silent) {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        try {
+          const doc = await fsDb.collection('meta').doc('appConfig').get();
+          const d = doc.exists ? (doc.data() || {}) : {};
+          document.getElementById('cfgSupportUrl').value = d.support_url || '';
+          document.getElementById('cfgWebsiteUrl').value = d.website_url || 'https://ihsplayertv.site';
+          document.getElementById('cfgMinCode').value = d.min_supported_version_code || '';
+          document.getElementById('cfgStoreUrl').value = d.store_url || 'https://play.google.com/store/apps/details?id=com.ihsplayer';
+          if (!silent) showToast('Uzak ayarlar çekildi');
+        } catch (e) {
+          if (!silent) showToast('Ayarlar çekilemedi: ' + (e && e.code ? e.code : 'hata'));
+        }
+      }
+      document.getElementById('loadConfigBtn')?.addEventListener('click', () => loadAppConfig(false));
+      document.getElementById('saveConfigBtn')?.addEventListener('click', async () => {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        try {
+          await fsDb.collection('meta').doc('appConfig').set({
+            support_url: (document.getElementById('cfgSupportUrl').value || '').trim(),
+            website_url: (document.getElementById('cfgWebsiteUrl').value || '').trim(),
+            min_supported_version_code: parseInt(document.getElementById('cfgMinCode').value || '0', 10) || 0,
+            store_url: (document.getElementById('cfgStoreUrl').value || '').trim(),
+            updatedAt: Math.floor(Date.now() / 1000)
+          }, { merge: true });
+          showToast('meta/appConfig yayınlandı');
+        } catch (e) {
+          showToast('Kaydedilemedi: ' + (e && e.code ? e.code : 'hata'));
+        }
+      });
+
+      pullLiveAppVersion();
           const snap = await fsDb.collection('announcements').get();
           const hepsi = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           if (hepsi.length === 0) {
@@ -1998,6 +2182,10 @@
           document.getElementById('addAndPublishBtn').disabled = !yetkili;
           document.getElementById('publishWhatsNewBtn').disabled = !yetkili;
           document.getElementById('quickMaintBtn').disabled = !yetkili;
+          document.getElementById('quickUpdBtn').disabled = !yetkili;
+          document.getElementById('supportLookupBtn').disabled = !yetkili;
+          document.getElementById('loadConfigBtn').disabled = !yetkili;
+          document.getElementById('saveConfigBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
@@ -2092,19 +2280,46 @@
         }
       });
 
-      function updateGiftCmd() {
-        const email = (document.getElementById('giftEmailInp')?.value || '').trim() || 'ornek@gmail.com';
-        const act = document.getElementById('giftActionSel')?.value ?? '30';
-        const cmd = act ? ('python admin/hediye.py ' + email + ' ' + act) : ('python admin/hediye.py ' + email);
-        const out = document.getElementById('giftCmdPreview');
-        if (out) out.textContent = cmd;
-      }
-      document.getElementById('giftEmailInp')?.addEventListener('input', updateGiftCmd);
-      document.getElementById('giftActionSel')?.addEventListener('change', updateGiftCmd);
-      document.getElementById('copyGiftCmdBtn')?.addEventListener('click', async () => {
-        const cmd = document.getElementById('giftCmdPreview')?.textContent || '';
-        try { await navigator.clipboard.writeText(cmd); showToast('Komut kopyalandı'); }
-        catch (_) { prompt('Kopyala:', cmd); }
+      document.getElementById('quickUpdBtn')?.addEventListener('click', async () => {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        const ver = (document.getElementById('quickUpdVerInp')?.value || '').trim() || '1.1.8';
+        const existingIdx = state.notifications.findIndex(n => n.id === 'update_prompt');
+        const currentlyLive = existingIdx >= 0 && !state.notifications[existingIdx].archived && state.notifications[existingIdx].enabled !== false;
+        const nextActive = !currentlyLive;
+        const updDoc = {
+          id: 'update_prompt',
+          enabled: nextActive,
+          archived: !nextActive,
+          title: 'Yeni Sürüm v' + ver + ' Yayında!',
+          title_en: 'New Update v' + ver + ' Is Live!',
+          body: 'En yeni özellikler ve performans iyileştirmeleri için uygulamanızı v' + ver + ' sürümüne güncelleyin.',
+          body_en: 'Update to v' + ver + ' for the latest features and performance improvements.',
+          type: 'update',
+          target: 'all',
+          platform: 'all',
+          version_mode: 'below',
+          version_target: ver,
+          start: '',
+          end: '',
+          date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }),
+          date_en: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          important: true,
+          link: '',
+          createdAt: Date.now(),
+          order: Math.floor(Date.now() / 1000)
+        };
+        try {
+          await fsDb.collection('announcements').doc('update_prompt').set(updDoc, { merge: true });
+          if (existingIdx >= 0) state.notifications[existingIdx] = updDoc;
+          else state.notifications.unshift(updDoc);
+          if (!liveSnapshots) liveSnapshots = {};
+          liveSnapshots['update_prompt'] = docComparable(updDoc);
+          lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+          renderAll();
+          showToast(nextActive ? ('v' + ver + ' altındakilere güncelleme uyarısı açıldı') : 'Güncelleme uyarısı arşive alındı');
+        } catch (e) {
+          showToast('İşlem başarısız: ' + (e && e.code ? e.code : 'hata'));
+        }
       });
       pullLiveAppVersion();
       document.getElementById('publishWhatsNewBtn')?.addEventListener('click', () => document.getElementById('publishBtn').click());
