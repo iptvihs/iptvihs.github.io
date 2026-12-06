@@ -1530,7 +1530,8 @@
         appId: "1:845520617681:android:20be8412907b43f6d805f0"
       };
 
-      const ADMIN_UID = 'VbDyE8Ob0TP1JB63ItDbkd8y6nc2';
+      const ADMIN_UID = '';
+      const ADMIN_EMAIL = '';
 
       let fsDb = null;
       function fbHazir() {
@@ -1544,7 +1545,7 @@
 
       // Canlı sitede ADMIN_UID boşsa uyarı bandını göster
       const isLocalHost = ['localhost', '127.0.0.1', ''].includes(location.hostname) || location.protocol === 'file:';
-      if (!ADMIN_UID && !isLocalHost) {
+      if (!ADMIN_UID && !ADMIN_EMAIL && !isLocalHost) {
         document.getElementById('uidWarnBanner')?.classList.remove('hidden');
       }
 
@@ -1587,14 +1588,28 @@
       if (fbHazir()) {
         firebase.auth().onAuthStateChanged((user) => {
           const girdi = !!user;
-          const yetkili = girdi && (!ADMIN_UID || user.uid === ADMIN_UID);
+          const emailMatch = ADMIN_EMAIL && user && (user.email || '').toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+          const uidMatch = ADMIN_UID && user && user.uid === ADMIN_UID;
+          const yetkili = girdi && ((!ADMIN_UID && !ADMIN_EMAIL) || uidMatch || emailMatch);
           publishBtn.disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
-          if (girdi) authWho.textContent = (user.email || '') + (yetkili ? '' : ' · yetkisiz');
+          if (girdi) {
+            authWho.textContent = (user.email || '') + ' · UID: ' + user.uid + (yetkili ? ' (kopyala)' : ' · yetkisiz');
+            authWho.title = 'UID kodunu kopyalamak için tıkla';
+            authWho.classList.add('cursor-pointer', 'hover:text-white');
+            authWho.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(user.uid);
+                showToast('UID kopyalandı: ' + user.uid);
+              } catch (_) {
+                prompt('UID kodun (Ctrl+C ile kopyala):', user.uid);
+              }
+            };
+          }
           signInBtn.textContent = girdi ? 'Çıkış' : 'Google ile Giriş';
 
-          const kapali = !!ADMIN_UID && !yetkili;
+          const kapali = !!(ADMIN_UID || ADMIN_EMAIL) && !yetkili;
           document.querySelectorAll('main, [data-admin]').forEach(el => {
             el.classList.toggle('hidden', kapali);
           });
