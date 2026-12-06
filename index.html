@@ -572,8 +572,18 @@ footer{border-top:1px solid var(--ln);padding:42px 0 56px;font-size:14px;color:v
         if(typeof v.createdAt==='number') ts=v.createdAt;
         else if(v.createdAt && typeof v.createdAt.toDate==='function') ts=v.createdAt.toDate().getTime();
         else if(typeof v.order==='number') ts=v.order;
-        kayit.push({baslik:v.title||'', govde:v.body||'', notlar:Array.isArray(v.notes)?v.notes:[],
-                    tarih:v.date||'', surum:v.version||'', ts:ts});
+        // Site İngilizce: önce _en alanları, yoksa Türkçesine düşülür.
+        // Uygulama da aynı mantığı kullanıyor (WhatsNew.localizedTitle/Body).
+        var sec = function(en, tr){ en = (en||'').trim(); return en || (tr||''); };
+        var notlarSec = function(en, tr){
+          if (Array.isArray(en) && en.length) return en;
+          return Array.isArray(tr) ? tr : [];
+        };
+        kayit.push({baslik: sec(v.title_en, v.title),
+                    govde:  sec(v.body_en, v.body),
+                    notlar: notlarSec(v.notes_en, v.notes),
+                    tarih:  sec(v.date_en, v.date),
+                    surum:  v.version||'', ts:ts});
       });
       if(!kayit.length){ liste.innerHTML='<p class="bos">No announcements yet.</p>'; durum.textContent=''; return; }
       kayit.sort(function(a,b){ return b.ts-a.ts; });
