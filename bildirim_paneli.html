@@ -156,6 +156,20 @@
   </div>
 
   <main class="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+    <!-- Canlı Firestore Durum Çubuğu -->
+    <section class="glass-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="liveSyncDot" class="h-2 w-2 rounded-full bg-zinc-500"></span>
+        <span id="liveSyncText" class="font-medium text-zinc-300">Firestore bağlantısı bekleniyor (giriş yapınca canlı liste çekilir)</span>
+        <span id="unsavedBadge" class="hidden rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">Yayınlanmamış değişiklik var</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="refreshLiveBtn" type="button" class="hidden rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-200 hover:border-white/25 hover:text-white">
+          Canlıyı Yenile
+        </button>
+      </div>
+    </section>
+
     <!-- Özet KPI Satırı -->
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="glass-card px-4 py-3">
@@ -348,9 +362,11 @@
           <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
             <input id="notifSearch" type="text" placeholder="Başlık veya mesaj ara..." class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2" />
             <select id="notifFilter" class="input-dark rounded-xl px-3 py-2 text-xs">
-              <option value="all">Tümü</option>
+              <option value="all">Tümü (Canlı + Taslak + Eski)</option>
+              <option value="live">Yayında (Canlı)</option>
+              <option value="pending">Yeni / Güncellenecek (Taslak)</option>
               <option value="active">Sadece Aktif</option>
-              <option value="paused">Sadece Pasif</option>
+              <option value="paused">Pasif / Eskiler</option>
               <option value="tr">Sadece TR</option>
               <option value="en">Sadece EN</option>
               <option value="tv">Sadece TV</option>
@@ -569,6 +585,8 @@
       let previewDevice = 'tv';
       let toastTimer = null;
       let autoPulledUid = null;
+      let liveSnapshots = null;
+      let lastSyncTime = "";
 
       function readFormExtra() {
         const g = (id) => (document.getElementById(id)?.value || '').trim();
@@ -848,6 +866,63 @@
         }
       }
 
+      function docComparable(n) {
+        return JSON.stringify({
+          enabled: state.enabled && (n.enabled !== false),
+          title: n.title || '',
+          title_en: n.title_en || '',
+          body: n.body || '',
+          body_en: n.body_en || '',
+          type: n.type || 'info',
+          target: n.target || 'all',
+          platform: n.platform || 'all',
+          version_mode: n.version_mode || 'all',
+          version_target: n.version_target || '',
+          start: n.start || '',
+          end: n.end || '',
+          date: n.date || '',
+          date_en: n.date_en || '',
+          important: Boolean(n.important),
+          link: n.link || ''
+        });
+      }
+
+      function getNotifSyncStatus(item) {
+        const isOn = state.enabled && (item.enabled !== false);
+        if (!liveSnapshots) {
+          return isOn ? { key: 'draft', label: 'Yerel', cls: 'bg-zinc-500/20 text-zinc-300' }
+                      : { key: 'paused', label: 'Pasif / Eski', cls: 'bg-zinc-700/40 text-zinc-400' };
+        }
+        const live = liveSnapshots[item.id];
+        if (!live) {
+          return { key: 'new', label: 'Yeni (Taslak)', cls: 'bg-sky-500/20 text-sky-300 border border-sky-500/30' };
+        }
+        if (live !== docComparable(item)) {
+          return { key: 'modified', label: 'Güncellenecek', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' };
+        }
+        if (!isOn) {
+          return { key: 'paused', label: 'Pasif / Eski', cls: 'bg-zinc-700/40 text-zinc-400' };
+        }
+        return { key: 'live', label: 'Yayında', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' };
+      }
+
+      function updateSyncBanner(hasUnsaved) {
+        const dot = document.getElementById('liveSyncDot');
+        const txt = document.getElementById('liveSyncText');
+        const badge = document.getElementById('unsavedBadge');
+        if (!dot || !txt || !badge) return;
+        if (!liveSnapshots) {
+          dot.className = 'h-2 w-2 rounded-full bg-zinc-500';
+          txt.textContent = 'Firestore bağlantısı bekleniyor (giriş yapınca canlı liste çekilir)';
+          badge.classList.add('hidden');
+          return;
+        }
+        const liveCount = Object.keys(liveSnapshots).length;
+        dot.className = 'h-2 w-2 rounded-full ' + (hasUnsaved ? 'bg-amber-400' : 'bg-emerald-400');
+        txt.textContent = 'Son Firestore çekimi: ' + (lastSyncTime || 'az önce') + ' · ' + liveCount + ' bildirim canlıda';
+        badge.classList.toggle('hidden', !hasUnsaved);
+      }
+
       function renderAll() {
         saveState();
 
@@ -880,6 +955,9 @@
               const hay = [item.title, item.body, item.title_en, item.body_en].join(' ').toLowerCase();
               if (!hay.includes(q)) return false;
             }
+            const st = getNotifSyncStatus(item).key;
+            if (flt === 'live' && st !== 'live') return false;
+            if (flt === 'pending' && st !== 'new' && st !== 'modified') return false;
             if (flt === 'active' && item.enabled === false) return false;
             if (flt === 'paused' && item.enabled !== false) return false;
             if (flt === 'tr' && item.target !== 'tr') return false;
@@ -920,8 +998,14 @@
             badgeEl.className = 'rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ' + meta.badge;
             badgeEl.textContent = meta.label;
 
+            const syncSt = getNotifSyncStatus(item);
+            const syncEl = document.createElement('span');
+            syncEl.className = 'rounded-md px-1.5 py-0.5 text-[10px] font-semibold ' + syncSt.cls;
+            syncEl.textContent = syncSt.label;
+
             topLine.appendChild(titleEl);
             topLine.appendChild(badgeEl);
+            topLine.appendChild(syncEl);
 
             if (item.title_en || item.body_en) {
               const enBadge = document.createElement('span');
@@ -1135,6 +1219,20 @@
           });
         }
 
+        let hasUnsaved = false;
+        if (liveSnapshots) {
+          const curIds = new Set(state.notifications.map(n => n.id));
+          for (const id of Object.keys(liveSnapshots)) {
+            if (!curIds.has(id)) { hasUnsaved = true; break; }
+          }
+          if (!hasUnsaved) {
+            hasUnsaved = state.notifications.some(n => {
+              const k = getNotifSyncStatus(n).key;
+              return k === 'new' || k === 'modified';
+            });
+          }
+        }
+        updateSyncBanner(hasUnsaved);
         document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
         updatePreview();
       }
@@ -1565,14 +1663,18 @@
             return;
           }
           const ana = hepsi.find(x => x.id === 'whatsnew' || Array.isArray(x.notes)) || {};
+          const notifsOnly = hepsi.filter(x => x !== ana).sort((a, b) => (b.order || 0) - (a.order || 0));
           state = {
             enabled: ana.enabled !== false,
             title: typeof ana.title === 'string' ? ana.title : 'Yenilikler',
             title_en: typeof ana.title_en === 'string' ? ana.title_en : "What's New",
             notes: Array.isArray(ana.notes) ? ana.notes.filter(Boolean) : [],
             notes_en: Array.isArray(ana.notes_en) ? ana.notes_en.filter(Boolean) : [],
-            notifications: hepsi.filter(x => x !== ana).sort((a, b) => (b.order || 0) - (a.order || 0))
+            notifications: notifsOnly
           };
+          liveSnapshots = {};
+          notifsOnly.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
+          lastSyncTime = new Date().toLocaleTimeString('tr-TR');
           const sk = document.getElementById('releaseVersion');
           if (sk && typeof ana.version === 'string') sk.value = ana.version;
           gelismisDoldur(ana);
@@ -1593,6 +1695,7 @@
           const yetkili = girdi && ((!ADMIN_UID && !ADMIN_EMAIL) || uidMatch || emailMatch);
           publishBtn.disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
+          document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
           if (girdi) {
             authWho.textContent = (user.email || '') + ' · UID: ' + user.uid + (yetkili ? ' (kopyala)' : ' · yetkisiz');
@@ -1641,6 +1744,7 @@
       });
 
       pullBtn.addEventListener('click', () => pullFromFirestore(false));
+      document.getElementById('refreshLiveBtn')?.addEventListener('click', () => pullFromFirestore(false));
 
       publishBtn.addEventListener('click', async () => {
         if (!fbHazir() || !firebase.auth().currentUser) return;
@@ -1664,6 +1768,10 @@
             }
           });
           await toplu.commit();
+          liveSnapshots = {};
+          state.notifications.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
+          lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+          renderAll();
           showToast(belgeler.length + ' duyuru yayınlandı');
         } catch (e) {
           showToast(e && e.code === 'permission-denied'
