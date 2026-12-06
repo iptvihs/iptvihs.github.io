@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İHS Admin · Bildirim ve Yenilikler Paneli (TR / EN)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Tailwind CDN'e bağımlı olmayan gizleme.
+       CDN yüklenmezse .hidden etkisiz kalıyor ve yetki ekranı açık kalıyordu;
+       bu kural onu her koşulda kapatır. */
+    .hidden { display: none !important; }
+
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b0c10;
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: #14161d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+    }
+    .input-dark {
+      background: #0d0f15;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #e50914;
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+    }
+    .toggle-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 0.18s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track.on { background: #e50914; }
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.18s ease;
+    }
+    .toggle-track.on .toggle-thumb { transform: translateX(20px); }
+    .tv-frame {
+      background: radial-gradient(circle at 80% 15%, rgba(229, 9, 20, 0.10), transparent 55%), #090a0f;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+    }
+    .toast-enter { animation: fadeUp 0.2s ease forwards; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600/30 selection:text-white">
+  <header class="sticky top-0 z-30 border-b border-white/5 bg-[#0b0c10]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-red-600/15 ring-1 ring-red-500/35">
+          <svg class="h-5 w-5 text-[#e50914]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-tight text-white">İHS Admin</span>
+            <span class="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-400">TR / EN Panel</span>
+          </div>
+          <p class="text-[11px] text-zinc-500">TV &amp; Mobil çift dilli duyuru ve yenilik yönetimi</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 sm:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span id="statusText">Yayın Aktif</span>
+        </span>
+        <label class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-300">
+          <span class="text-zinc-500">Sürüm</span>
+          <input id="releaseVersion" type="text" maxlength="12" placeholder="1.1.8"
+                 class="w-16 bg-transparent text-white outline-none placeholder:text-zinc-600" />
+        </label>
+        <label for="importJsonInput" class="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.08]">
+          JSON Yükle
+        </label>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="copyJsonBtn" type="button" class="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
+          JSON Kopyala
+        </button>
+        <button id="downloadJsonBtn" type="button" class="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
+          JSON İndir
+        </button>
+        <button id="pullBtn" type="button" class="hidden rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
+          Firestore'dan Çek
+        </button>
+        <button id="signInBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/[0.12]">
+          Google ile Giriş
+        </button>
+        <button id="publishBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
+          Firestore'a Yayınla
+        </button>
+        <span id="authWho" class="hidden text-[11px] font-medium text-zinc-500"></span>
+      </div>
+    </div>
+  </header>
+
+  <div id="yetkiUyarisi" class="hidden mx-auto mt-24 max-w-md px-6 text-center">
+    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-8">
+      <p class="text-sm font-semibold text-white">Bu panel yönetim içindir</p>
+      <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+        Giriş yaptığın hesabın yayınlama yetkisi yok. Yanlış hesapla girdiysen
+        çıkış yapıp yönetici hesabıyla tekrar dene.
+      </p>
+    </div>
+  </div>
+
+  <main class="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 sm:px-6 lg:grid-cols-12">
+    <!-- Sol Sütun -->
+    <section class="space-y-5 lg:col-span-7">
+      <!-- Bildirim Formu -->
+      <div class="glass-card p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 id="formHeading" class="text-base font-bold text-white">Yeni Bildirim Oluştur</h1>
+            <p class="text-xs text-zinc-500">Türkçe ve İngilizce metinleri ayrı girebilirsin</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-xs">
+              <button id="formLangTr" type="button" class="rounded-md bg-[#e50914] px-2.5 py-1 font-semibold text-white">TR</button>
+              <button id="formLangEn" type="button" class="rounded-md px-2.5 py-1 font-semibold text-zinc-400 hover:text-white">EN</button>
+            </div>
+            <button id="cancelEditBtn" type="button" class="hidden rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-400 hover:text-white">
+              İptal
+            </button>
+          </div>
+        </div>
+
+        <form id="notifForm" class="space-y-4">
+          <div id="formFieldsTr" class="space-y-3.5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-2">
+                <label for="notifTitle" class="mb-1.5 block text-xs font-medium text-zinc-400">Başlık (TR)</label>
+                <input id="notifTitle" type="text" maxlength="80" placeholder="Örn: v1.1.7 Yayında" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" required />
+              </div>
+              <div>
+                <label for="notifDate" class="mb-1.5 block text-xs font-medium text-zinc-400">Tarih (TR)</label>
+                <input id="notifDate" type="text" maxlength="24" placeholder="Bugün" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="notifBody" class="mb-1.5 block text-xs font-medium text-zinc-400">Mesaj (TR)</label>
+              <textarea id="notifBody" rows="2" maxlength="220" placeholder="Türkçe kısa açıklama..." class="input-dark w-full resize-none rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div id="formFieldsEn" class="hidden space-y-3.5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-2">
+                <label for="notifTitleEn" class="mb-1.5 block text-xs font-medium text-zinc-400">Title (EN)</label>
+                <input id="notifTitleEn" type="text" maxlength="80" placeholder="e.g. v1.1.7 Is Live" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="notifDateEn" class="mb-1.5 block text-xs font-medium text-zinc-400">Date (EN)</label>
+                <input id="notifDateEn" type="text" maxlength="24" placeholder="Today" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="notifBodyEn" class="mb-1.5 block text-xs font-medium text-zinc-400">Message (EN)</label>
+              <textarea id="notifBodyEn" rows="2" maxlength="220" placeholder="Short English description..." class="input-dark w-full resize-none rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <span class="mb-1.5 block text-xs font-medium text-zinc-400">Bildirim Tipi</span>
+            <div id="typeSelector" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button type="button" data-type="update" class="type-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Güncelleme</button>
+              <button type="button" data-type="maintenance" class="type-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Bakım</button>
+              <button type="button" data-type="premium" class="type-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Premium</button>
+              <button type="button" data-type="info" class="type-pill rounded-xl border px-3 py-2 text-xs font-semibold transition">Bilgi</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="notifLink" class="mb-1.5 block text-xs font-medium text-zinc-400">Bağlantı URL <span class="text-zinc-600">(isteğe bağlı)</span></label>
+            <input id="notifLink" type="url" placeholder="https://ihsplayertv.site" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div class="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-3.5 py-2.5">
+            <div>
+              <div class="text-xs font-semibold text-zinc-200">Sağ üstte 6 sn banner göster</div>
+              <div class="text-[11px] text-zinc-500">Uygulama açılışında 1 kez kayarak görünür</div>
+            </div>
+            <button id="importantToggle" type="button" role="switch" aria-checked="true" class="toggle-track on" aria-label="Önemli banner anahtarı">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+
+          <button id="submitNotifBtn" type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-red-500/60 hover:bg-red-600/20">
+            <span>+ Bildirim Listesine Ekle</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Aktif Bildirimler -->
+      <div class="glass-card p-5">
+        <div class="mb-3.5 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Aktif Bildirimler (<span id="notifCount">0</span>)</h2>
+          <button id="clearNotifsBtn" type="button" class="text-xs font-medium text-zinc-500 transition hover:text-red-400">Tümünü Temizle</button>
+        </div>
+        <div id="notifList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Sağ Sütun -->
+    <section class="space-y-5 lg:col-span-5">
+      <!-- Canlı TV Önizleme -->
+      <div class="glass-card p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Canlı TV Önizleme</h2>
+          <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
+            <button id="previewLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
+            <button id="previewLangEn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">EN</button>
+          </div>
+        </div>
+
+        <div class="tv-frame relative flex min-h-[210px] flex-col justify-between p-4">
+          <div class="flex justify-end">
+            <div id="previewBanner" class="inline-flex max-w-full items-center gap-2 rounded-full border border-red-500/45 bg-[#151720]/95 px-3 py-1.5 shadow-lg">
+              <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[#e50914]"></span>
+              <span id="previewBannerText" class="truncate text-[11px] font-semibold text-white">Yeni bildirim · v1.1.7 Yayında</span>
+            </div>
+          </div>
+
+          <div class="my-4 rounded-xl border border-red-500/55 bg-white/[0.05] p-3.5 shadow-xl">
+            <div class="flex items-start gap-3">
+              <div id="previewIconBox" class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-red-600/15 text-[#e50914]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <p id="previewTitle" class="truncate text-sm font-bold text-white"></p>
+                  <span class="h-2 w-2 flex-shrink-0 rounded-full bg-[#e50914]"></span>
+                </div>
+                <p id="previewBody" class="mt-0.5 line-clamp-2 text-xs text-zinc-300"></p>
+                <p id="previewMeta" class="mt-1.5 text-[10px] font-medium text-red-400"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] text-zinc-500">
+            <span id="previewFooterLeft">Ayarlar &rarr; Bildirimler</span>
+            <span id="previewBannerHint">Sağ üst banner: Açık</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TV Giriş · Yenilikler (TR / EN) -->
+      <div class="glass-card p-5">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">TV Giriş · Yenilikler</h2>
+            <p class="text-[11px] text-zinc-500">TR ve EN sürüm notları ayrı yönetilir</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
+              <button id="notesLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
+              <button id="notesLangEn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">EN</button>
+            </div>
+            <button id="globalEnabledToggle" type="button" role="switch" aria-checked="true" class="toggle-track on" aria-label="Genel yayın anahtarı">
+              <span class="toggle-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label id="whatsNewTitleLabel" for="whatsNewTitle" class="mb-1 block text-[11px] font-medium text-zinc-400">Başlık (TR)</label>
+          <input id="whatsNewTitle" type="text" maxlength="60" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+        </div>
+
+        <div class="mb-3 flex gap-2">
+          <input id="newNoteInput" type="text" maxlength="160" placeholder="Yeni madde ekle..." class="input-dark flex-1 rounded-xl px-3 py-2 text-xs" />
+          <button id="addNoteBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">Ekle</button>
+        </div>
+
+        <ul id="notesList" class="space-y-1.5"></ul>
+
+        <!-- Gelişmiş: uygulamanın desteklediği ama panelde olmayan alanlar -->
+        <details class="mt-4 rounded-xl border border-white/10 bg-white/[0.02]">
+          <summary class="cursor-pointer px-3 py-2 text-[11px] font-semibold text-zinc-300">Gelişmiş yayın ayarları</summary>
+          <div class="space-y-3 border-t border-white/5 px-3 py-3">
+
+            <label class="flex items-center gap-2 text-[11px] text-zinc-300">
+              <input id="advOnce" type="checkbox" class="h-3.5 w-3.5 accent-[#e50914]" />
+              Her kullanıcıya yalnızca <b class="text-white">bir kez</b> göster
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="advStart" class="mb-1 block text-[10px] font-medium text-zinc-500">Başlangıç (YYYY-AA-GG)</label>
+                <input id="advStart" type="text" maxlength="10" placeholder="2026-12-06" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="advEnd" class="mb-1 block text-[10px] font-medium text-zinc-500">Bitiş (YYYY-AA-GG)</label>
+                <input id="advEnd" type="text" maxlength="10" placeholder="2026-12-31" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="advUpTo" class="mb-1 block text-[10px] font-medium text-zinc-500">Şu sürüm ve ALTINA göster</label>
+                <input id="advUpTo" type="number" min="0" placeholder="30" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="advFrom" class="mb-1 block text-[10px] font-medium text-zinc-500">Şu sürüm ve ÜSTÜNE göster</label>
+                <input id="advFrom" type="number" min="0" placeholder="0" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+            </div>
+            <p class="text-[10px] leading-relaxed text-zinc-500">
+              versionCode yaz, sürüm adı değil (1.1.8 &rarr; 30). Güncelleme duyurusunu yalnızca
+              henüz güncellememiş olanlara göstermek için soldaki kutuyu kullan.
+            </p>
+
+            <div class="grid grid-cols-[1fr_auto] gap-2">
+              <div>
+                <label for="advLink" class="mb-1 block text-[10px] font-medium text-zinc-500">Bağlantı (isteğe bağlı)</label>
+                <input id="advLink" type="url" placeholder="https://ihsplayertv.site" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label for="advLinkLabel" class="mb-1 block text-[10px] font-medium text-zinc-500">Düğme yazısı</label>
+                <input id="advLinkLabel" type="text" maxlength="20" placeholder="Detay" class="input-dark w-28 rounded-xl px-3 py-2 text-xs" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- JSON Çıktısı -->
+      <div class="glass-card p-5">
+        <div class="mb-2.5 flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Üretilen whatsnew.json</h2>
+          <span class="text-[11px] text-zinc-500">Remote Config: <code class="text-zinc-300">whats_new_json</code></span>
+        </div>
+        <pre id="jsonOutput" class="max-h-48 overflow-auto rounded-xl border border-white/5 bg-[#090a0f] p-3 text-[11px] leading-relaxed text-zinc-300"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-xl border border-white/15 bg-[#191c26] px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ihs_admin_notif_panel_v2';
+
+      const defaultState = {
+        enabled: true,
+        title: 'v1.1.7 Yenilikleri',
+        title_en: "What's New in v1.1.7",
+        notes: [
+          'Minimal 10-foot TV Ayarları: yatay IPTV profil kartları ve yenilenmiş Premium ekranı',
+          'Daha hızlı açılış: yükleme ekranı hızlandırıldı ve arka plan bulut eşitleme eklendi',
+          'TV ↔ Mobil kanal eşitleme: gizli kanallar, özel adlar ve kategori sırası otomatik eşitlenir',
+          'Bildirim kutusu: Ayarlar altına uzaktan yönetilen Bildirimler ve üst duyuru şeridi eklendi',
+          '5 profil / 5 cihaz yönetimi, profil sıralama ve oynatıcı kararlılık iyileştirmeleri'
+        ],
+        notes_en: [
+          'Minimal 10-Foot TV Settings: horizontal IPTV profile cards and cleaner Premium screen',
+          'Faster startup: optimized loading screen with non-blocking background cloud sync',
+          'TV ↔ Mobile channel sync: hidden channels, custom names, and category order sync automatically',
+          'Notifications inbox: remote Notifications section in Settings with subtle top-right banners',
+          '5-profile / 5-device management, fixed profile reordering, and player stability improvements'
+        ],
+        notifications: [
+          {
+            id: 'v117_release',
+            title: 'v1.1.7 Güncellemesi Yayında',
+            title_en: 'v1.1.7 Update Is Live',
+            body: 'Daha hızlı açılış, minimal TV profil kartları, kanal bulut senkronu ve yeni bildirim kutusu eklendi.',
+            body_en: 'Faster startup, minimal TV profile cards, channel cloud sync, and the new notifications inbox are here.',
+            type: 'update',
+            date: 'Bugün',
+            date_en: 'Today',
+            important: true,
+            link: ''
+          }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return structuredClone(defaultState);
+          return {
+            enabled: p.enabled !== false,
+            title: typeof p.title === 'string' ? p.title : defaultState.title,
+            title_en: typeof p.title_en === 'string' ? p.title_en : defaultState.title_en,
+            notes: Array.isArray(p.notes) ? p.notes.filter(Boolean) : defaultState.notes.slice(),
+            notes_en: Array.isArray(p.notes_en) ? p.notes_en.filter(Boolean) : defaultState.notes_en.slice(),
+            notifications: Array.isArray(p.notifications) ? p.notifications : defaultState.notifications.slice()
+          };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let editingId = null;
+      let selectedType = 'update';
+      let formImportant = true;
+      let formLang = 'tr';
+      let notesLang = 'tr';
+      let previewLang = 'tr';
+      let toastTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('toast-enter');
+        }, 2600);
+      }
+
+      function typeMeta(type) {
+        switch (type) {
+          case 'update': return { label: 'Güncelleme', badge: 'bg-red-600/15 text-red-400 border-red-500/30', iconBg: 'bg-red-600/15 text-[#e50914]' };
+          case 'maintenance': return { label: 'Bakım', badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30', iconBg: 'bg-amber-500/15 text-amber-400' };
+          case 'premium': return { label: 'Premium', badge: 'bg-yellow-500/15 text-yellow-300 border-yellow-400/30', iconBg: 'bg-yellow-500/15 text-yellow-300' };
+          default: return { label: 'Bilgi', badge: 'bg-sky-500/15 text-sky-400 border-sky-500/30', iconBg: 'bg-sky-500/15 text-sky-400' };
+        }
+      }
+
+      /**
+       * Çıktı, Firestore `announcements` KOLEKSİYONUNA birebir uyar.
+       *
+       * Uygulama (WhatsNew.kt) duyuruları Remote Config'ten değil, Firestore'dan
+       * okur ve HER DUYURU AYRI BİR BELGEDİR. Eskiden burada tek bir nesne
+       * üretiliyor, bildirimler onun içinde `notifications` dizisinde
+       * toplanıyordu; o biçim Firestore'a konsa bile uygulama göremezdi.
+       *
+       * Artık dizi döner: her eleman bir belgedir.
+       *  - İlk belge  : TV Giriş → Yenilikler listesi (notes / notes_en)
+       *  - Sonrakiler : tek tek bildirimler
+       *
+       * `version` alanı siteye yayındaki sürümü bildirir; site önce bunu okur,
+       * boşsa uygulamanın bildirdiği meta/appVersion'a düşer.
+       * `order` alanı sıralama içindir: büyük olan üstte görünür.
+       */
+
+      /** Gelişmiş alanları forma geri yazar (JSON Yükle ve Firestore'dan Çek sonrası). */
+      function gelismisDoldur(a) {
+        const yaz = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v == null ? '' : String(v)); };
+        const oc = document.getElementById('advOnce'); if (oc) oc.checked = !!(a && a.once);
+        yaz('advStart', a && a.start);
+        yaz('advEnd', a && a.end);
+        yaz('advUpTo', a && a.min_version ? a.min_version : '');
+        yaz('advFrom', a && a.max_version ? a.max_version : '');
+        yaz('advLink', a && a.link);
+        yaz('advLinkLabel', a && a.link_label);
+      }
+
+      function buildExportJson() {
+        const surum = (document.getElementById('releaseVersion')?.value || '').trim();
+        const simdi = Math.floor(Date.now() / 1000);
+        const belgeler = [];
+
+        const notlar   = state.notes.map(s => s.trim()).filter(Boolean);
+        const notlarEn = state.notes_en.map(s => s.trim()).filter(Boolean);
+        if (state.title.trim() || notlar.length) {
+          const d = (id) => (document.getElementById(id)?.value || '').trim();
+          const say = (id) => { const v = parseInt(d(id), 10); return Number.isFinite(v) && v > 0 ? v : 0; };
+          belgeler.push({
+            id: 'whatsnew',
+            enabled: state.enabled,
+            title: state.title.trim(),
+            title_en: state.title_en.trim(),
+            body: '',
+            body_en: '',
+            type: 'info',
+            important: false,
+            notes: notlar,
+            notes_en: notlarEn,
+            version: surum,
+            order: simdi,
+            once: !!document.getElementById('advOnce')?.checked,
+            start: d('advStart'),
+            end: d('advEnd'),
+            // DİKKAT: uygulamadaki alan adları davranışla ters.
+            //   min_version -> "bu sürüm ve ALTINA göster"  (versionCode > min ise gizlenir)
+            //   max_version -> "bu sürüm ve ÜSTÜNE göster"  (versionCode < max ise gizlenir)
+            // Arayüzde davranışa göre etiketlendi, burada doğru alana yazılıyor.
+            min_version: say('advUpTo'),
+            max_version: say('advFrom'),
+            link: d('advLink'),
+            link_label: d('advLinkLabel') || 'Detay'
+          });
+        }
+
+        state.notifications.forEach((n, i) => {
+          belgeler.push({
+            id: n.id,
+            enabled: state.enabled,
+            title: n.title,
+            title_en: n.title_en || '',
+            body: n.body,
+            body_en: n.body_en || '',
+            type: n.type || 'info',
+            date: n.date || '',
+            date_en: n.date_en || '',
+            important: Boolean(n.important),
+            link: n.link || '',
+            order: simdi - (i + 1)
+          });
+        });
+
+        return belgeler;
+      }
+
+      function setSegActive(trBtn, enBtn, lang) {
+        const activeCls = 'rounded-md bg-[#e50914] px-2.5 py-1 font-semibold text-white';
+        const idleCls = 'rounded-md px-2.5 py-1 font-semibold text-zinc-400 hover:text-white';
+        trBtn.className = lang === 'tr' ? activeCls : idleCls;
+        enBtn.className = lang === 'en' ? activeCls : idleCls;
+      }
+
+      function updateTypePills() {
+        document.querySelectorAll('.type-pill').forEach(btn => {
+          const active = btn.dataset.type === selectedType;
+          btn.className = 'type-pill rounded-xl border px-3 py-2 text-xs font-semibold transition ' + (
+            active
+              ? 'border-[#e50914] bg-[#e50914] text-white shadow-sm shadow-red-600/30'
+              : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white'
+          );
+        });
+      }
+
+      function updatePreview() {
+        const tTr = document.getElementById('notifTitle').value.trim();
+        const bTr = document.getElementById('notifBody').value.trim();
+        const dTr = document.getElementById('notifDate').value.trim();
+        const tEn = document.getElementById('notifTitleEn').value.trim();
+        const bEn = document.getElementById('notifBodyEn').value.trim();
+        const dEn = document.getElementById('notifDateEn').value.trim();
+
+        const hasDraft = tTr || bTr || tEn || bEn;
+        const src = hasDraft
+          ? { title: tTr || 'Başlıksız', title_en: tEn, body: bTr, body_en: bEn, date: dTr || 'Bugün', date_en: dEn || 'Today', type: selectedType, important: formImportant }
+          : (state.notifications[0] || { title: 'v1.1.7 Yayında', title_en: 'v1.1.7 Is Live', body: '', body_en: '', date: 'Bugün', date_en: 'Today', type: 'update', important: true });
+
+        const isEn = previewLang === 'en';
+        const dispTitle = (isEn && src.title_en) ? src.title_en : src.title;
+        const dispBody = (isEn && src.body_en) ? src.body_en : (src.body || (isEn ? 'Notification body appears here.' : 'Mesaj içeriği burada görünür.'));
+        const dispDate = (isEn && src.date_en) ? src.date_en : (src.date || (isEn ? 'Today' : 'Bugün'));
+        const meta = typeMeta(src.type);
+
+        document.getElementById('previewTitle').textContent = dispTitle;
+        document.getElementById('previewBody').textContent = dispBody;
+        document.getElementById('previewMeta').textContent = dispDate + ' · ' + (isEn ? 'New' : 'Yeni');
+        document.getElementById('previewIconBox').className = 'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ' + meta.iconBg;
+        document.getElementById('previewFooterLeft').textContent = isEn ? 'Settings → Notifications' : 'Ayarlar → Bildirimler';
+
+        const bannerEl = document.getElementById('previewBanner');
+        const bannerHint = document.getElementById('previewBannerHint');
+        if (src.important) {
+          bannerEl.classList.remove('opacity-25');
+          document.getElementById('previewBannerText').textContent = (isEn ? 'New notification · ' : 'Yeni bildirim · ') + dispTitle;
+          bannerHint.textContent = isEn ? 'Top-right banner: ON (6s)' : 'Sağ üst banner: Açık (6 sn)';
+        } else {
+          bannerEl.classList.add('opacity-25');
+          document.getElementById('previewBannerText').textContent = isEn ? 'Banner off' : 'Banner kapalı';
+          bannerHint.textContent = isEn ? 'Top-right banner: OFF' : 'Sağ üst banner: Kapalı';
+        }
+      }
+
+      function renderAll() {
+        saveState();
+
+        const globalToggle = document.getElementById('globalEnabledToggle');
+        globalToggle.classList.toggle('on', state.enabled);
+        globalToggle.setAttribute('aria-checked', String(state.enabled));
+        document.getElementById('statusText').textContent = state.enabled ? 'Yayın Aktif' : 'Yayın Duraklatıldı';
+
+        document.getElementById('whatsNewTitleLabel').textContent = notesLang === 'en' ? 'Title (EN)' : 'Başlık (TR)';
+        document.getElementById('whatsNewTitle').value = notesLang === 'en' ? state.title_en : state.title;
+        document.getElementById('newNoteInput').placeholder = notesLang === 'en' ? 'Add English note...' : 'Yeni Türkçe madde ekle...';
+        document.getElementById('notifCount').textContent = String(state.notifications.length);
+
+        const listEl = document.getElementById('notifList');
+        listEl.innerHTML = '';
+        if (state.notifications.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'rounded-xl border border-dashed border-white/10 py-6 text-center text-xs text-zinc-500';
+          empty.textContent = 'Henüz bildirim eklenmedi.';
+          listEl.appendChild(empty);
+        } else {
+          state.notifications.forEach((item, idx) => {
+            const meta = typeMeta(item.type);
+            const row = document.createElement('div');
+            row.className = 'flex items-start justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5 transition hover:border-white/15';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0 flex-1';
+
+            const topLine = document.createElement('div');
+            topLine.className = 'flex flex-wrap items-center gap-1.5';
+
+            const titleEl = document.createElement('span');
+            titleEl.className = 'truncate text-sm font-semibold text-white';
+            titleEl.textContent = item.title;
+
+            const badgeEl = document.createElement('span');
+            badgeEl.className = 'rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ' + meta.badge;
+            badgeEl.textContent = meta.label;
+
+            topLine.appendChild(titleEl);
+            topLine.appendChild(badgeEl);
+
+            if (item.title_en || item.body_en) {
+              const enBadge = document.createElement('span');
+              enBadge.className = 'rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
+              enBadge.textContent = 'TR+EN';
+              topLine.appendChild(enBadge);
+            }
+            if (item.important) {
+              const impEl = document.createElement('span');
+              impEl.className = 'rounded-md bg-red-600/20 px-1.5 py-0.5 text-[10px] font-semibold text-red-300';
+              impEl.textContent = 'Banner';
+              topLine.appendChild(impEl);
+            }
+
+            const bodyEl = document.createElement('p');
+            bodyEl.className = 'mt-1 text-xs text-zinc-400';
+            bodyEl.textContent = item.body;
+
+            left.appendChild(topLine);
+            left.appendChild(bodyEl);
+
+            const actions = document.createElement('div');
+            actions.className = 'flex flex-shrink-0 items-center gap-1';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.disabled = idx === 0;
+            upBtn.className = 'rounded-lg border border-white/10 px-2 py-1 text-xs text-zinc-400 hover:text-white disabled:opacity-30';
+            upBtn.textContent = '↑';
+            upBtn.addEventListener('click', () => {
+              if (idx <= 0) return;
+              const tmp = state.notifications[idx - 1];
+              state.notifications[idx - 1] = state.notifications[idx];
+              state.notifications[idx] = tmp;
+              renderAll();
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-300 hover:border-white/25 hover:text-white';
+            editBtn.textContent = 'Düzenle';
+            editBtn.addEventListener('click', () => startEdit(item));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-400 hover:border-red-500/40 hover:text-red-400';
+            delBtn.textContent = 'Sil';
+            delBtn.addEventListener('click', () => {
+              state.notifications = state.notifications.filter(n => n.id !== item.id);
+              if (editingId === item.id) resetForm();
+              renderAll();
+              showToast('Bildirim silindi');
+            });
+
+            actions.appendChild(upBtn);
+            actions.appendChild(editBtn);
+            actions.appendChild(delBtn);
+
+            row.appendChild(left);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+          });
+        }
+
+        const activeNotes = notesLang === 'en' ? state.notes_en : state.notes;
+        const notesEl = document.getElementById('notesList');
+        notesEl.innerHTML = '';
+        if (activeNotes.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'py-2 text-xs text-zinc-500';
+          emptyLi.textContent = notesLang === 'en' ? 'No English notes yet.' : 'Henüz Türkçe madde yok.';
+          notesEl.appendChild(emptyLi);
+        } else {
+          activeNotes.forEach((note, idx) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-zinc-300';
+            const span = document.createElement('span');
+            span.className = 'flex-1';
+            span.textContent = '› ' + note;
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'text-zinc-500 hover:text-red-400';
+            rm.textContent = '×';
+            rm.addEventListener('click', () => {
+              activeNotes.splice(idx, 1);
+              renderAll();
+            });
+            li.appendChild(span);
+            li.appendChild(rm);
+            notesEl.appendChild(li);
+          });
+        }
+
+        document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+        updatePreview();
+      }
+
+      function startEdit(item) {
+        editingId = item.id;
+        document.getElementById('formHeading').textContent = 'Bildirimi Düzenle';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+        document.getElementById('submitNotifBtn').textContent = 'Değişiklikleri Kaydet';
+        document.getElementById('notifTitle').value = item.title || '';
+        document.getElementById('notifBody').value = item.body || '';
+        document.getElementById('notifDate').value = item.date || '';
+        document.getElementById('notifTitleEn').value = item.title_en || '';
+        document.getElementById('notifBodyEn').value = item.body_en || '';
+        document.getElementById('notifDateEn').value = item.date_en || '';
+        document.getElementById('notifLink').value = item.link || '';
+        selectedType = item.type || 'info';
+        formImportant = Boolean(item.important);
+        document.getElementById('importantToggle').classList.toggle('on', formImportant);
+        updateTypePills();
+        updatePreview();
+      }
+
+      function resetForm() {
+        editingId = null;
+        document.getElementById('formHeading').textContent = 'Yeni Bildirim Oluştur';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        document.getElementById('submitNotifBtn').textContent = '+ Bildirim Listesine Ekle';
+        ['notifTitle', 'notifBody', 'notifTitleEn', 'notifBodyEn', 'notifLink'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+        document.getElementById('notifDate').value = 'Bugün';
+        document.getElementById('notifDateEn').value = 'Today';
+        selectedType = 'update';
+        formImportant = true;
+        document.getElementById('importantToggle').classList.add('on');
+        updateTypePills();
+        updatePreview();
+      }
+
+      document.getElementById('formLangTr').addEventListener('click', () => {
+        formLang = 'tr';
+        setSegActive(document.getElementById('formLangTr'), document.getElementById('formLangEn'), 'tr');
+        document.getElementById('formFieldsTr').classList.remove('hidden');
+        document.getElementById('formFieldsEn').classList.add('hidden');
+      });
+      document.getElementById('formLangEn').addEventListener('click', () => {
+        formLang = 'en';
+        setSegActive(document.getElementById('formLangTr'), document.getElementById('formLangEn'), 'en');
+        document.getElementById('formFieldsTr').classList.add('hidden');
+        document.getElementById('formFieldsEn').classList.remove('hidden');
+      });
+
+      document.getElementById('notesLangTr').addEventListener('click', () => {
+        notesLang = 'tr';
+        setSegActive(document.getElementById('notesLangTr'), document.getElementById('notesLangEn'), 'tr');
+        renderAll();
+      });
+      document.getElementById('notesLangEn').addEventListener('click', () => {
+        notesLang = 'en';
+        setSegActive(document.getElementById('notesLangTr'), document.getElementById('notesLangEn'), 'en');
+        renderAll();
+      });
+
+      document.getElementById('previewLangTr').addEventListener('click', () => {
+        previewLang = 'tr';
+        setSegActive(document.getElementById('previewLangTr'), document.getElementById('previewLangEn'), 'tr');
+        updatePreview();
+      });
+      document.getElementById('previewLangEn').addEventListener('click', () => {
+        previewLang = 'en';
+        setSegActive(document.getElementById('previewLangTr'), document.getElementById('previewLangEn'), 'en');
+        updatePreview();
+      });
+
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedType = btn.dataset.type;
+          updateTypePills();
+          updatePreview();
+        });
+      });
+
+      document.getElementById('importantToggle').addEventListener('click', () => {
+        formImportant = !formImportant;
+        const t = document.getElementById('importantToggle');
+        t.classList.toggle('on', formImportant);
+        t.setAttribute('aria-checked', String(formImportant));
+        updatePreview();
+      });
+
+      document.getElementById('globalEnabledToggle').addEventListener('click', () => {
+        state.enabled = !state.enabled;
+        renderAll();
+        showToast(state.enabled ? 'Yayın aktif edildi' : 'Yayın duraklatıldı');
+      });
+
+      ['notifTitle', 'notifBody', 'notifDate', 'notifTitleEn', 'notifBodyEn', 'notifDateEn'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePreview);
+      });
+
+      document.getElementById('whatsNewTitle').addEventListener('input', (e) => {
+        if (notesLang === 'en') state.title_en = e.target.value;
+        else state.title = e.target.value;
+        saveState();
+        document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+      });
+
+      document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+      document.getElementById('notifForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('notifTitle').value.trim();
+        const body = document.getElementById('notifBody').value.trim();
+        const date = document.getElementById('notifDate').value.trim() || 'Bugün';
+        const title_en = document.getElementById('notifTitleEn').value.trim();
+        const body_en = document.getElementById('notifBodyEn').value.trim();
+        const date_en = document.getElementById('notifDateEn').value.trim() || 'Today';
+        const link = document.getElementById('notifLink').value.trim();
+        if (!title) return;
+
+        const payload = { title, title_en, body, body_en, type: selectedType, date, date_en, important: formImportant, link };
+        if (editingId) {
+          state.notifications = state.notifications.map(n => n.id === editingId ? { ...n, ...payload } : n);
+          showToast('Bildirim güncellendi');
+        } else {
+          state.notifications.unshift({ id: 'notif_' + Date.now().toString(36), ...payload });
+          showToast('Bildirim eklendi');
+        }
+        resetForm();
+        renderAll();
+      });
+
+      document.getElementById('addNoteBtn').addEventListener('click', () => {
+        const input = document.getElementById('newNoteInput');
+        const val = input.value.trim();
+        if (!val) return;
+        if (notesLang === 'en') state.notes_en.push(val);
+        else state.notes.push(val);
+        input.value = '';
+        renderAll();
+        showToast(notesLang === 'en' ? 'English note added' : 'Yenilik maddesi eklendi');
+      });
+
+      document.getElementById('newNoteInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('addNoteBtn').click();
+        }
+      });
+
+      document.getElementById('clearNotifsBtn').addEventListener('click', () => {
+        state.notifications = [];
+        resetForm();
+        renderAll();
+        showToast('Tüm bildirimler temizlendi');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+        const jsonStr = JSON.stringify(buildExportJson(), null, 2);
+        try {
+          await navigator.clipboard.writeText(jsonStr);
+          showToast('TR+EN JSON kopyalandı');
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = jsonStr;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('TR+EN JSON kopyalandı');
+        }
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(buildExportJson(), null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'whatsnew.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('whatsnew.json indirildi');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const ham = JSON.parse(String(reader.result || '{}'));
+
+            // İki biçim de okunur:
+            //  - YENİ: Firestore belge DİZİSİ (buildExportJson'un ürettiği)
+            //  - ESKİ: içinde notifications dizisi olan tek nesne
+            // Böylece daha önce indirdiğin dosyalar da kaybolmaz.
+            let d;
+            if (Array.isArray(ham)) {
+              const ana = ham.find(x => x && (Array.isArray(x.notes) || x.id === 'whatsnew')) || {};
+              d = {
+                enabled: ana.enabled !== false,
+                title: ana.title,
+                title_en: ana.title_en,
+                notes: ana.notes,
+                notes_en: ana.notes_en,
+                version: ana.version,
+                notifications: ham.filter(x => x && x !== ana)
+              };
+            } else {
+              d = ham || {};
+            }
+
+            state = {
+              enabled: d.enabled !== false,
+              title: typeof d.title === 'string' ? d.title : 'Yenilikler',
+              title_en: typeof d.title_en === 'string' ? d.title_en : "What's New",
+              notes: Array.isArray(d.notes) ? d.notes.filter(Boolean) : [],
+              notes_en: Array.isArray(d.notes_en) ? d.notes_en.filter(Boolean) : [],
+              notifications: Array.isArray(d.notifications) ? d.notifications : []
+            };
+            const surumKutusu = document.getElementById('releaseVersion');
+            if (surumKutusu && typeof d.version === 'string') surumKutusu.value = d.version;
+            gelismisDoldur(Array.isArray(ham) ? (ham.find(x => x && (Array.isArray(x.notes) || x.id === 'whatsnew')) || {}) : d);
+            resetForm();
+            renderAll();
+            showToast('JSON başarıyla yüklendi');
+          } catch (_) {
+            showToast('Geçersiz JSON dosyası');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      ['advOnce','advStart','advEnd','advUpTo','advFrom','advLink','advLinkLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+        });
+      });
+
+      document.getElementById('releaseVersion').addEventListener('input', () => {
+        document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+      });
+
+      /* ── Firestore'a doğrudan yayınlama ───────────────────────────────────
+       * Amaç: Firebase Console'a hiç girmeden duyuru yayınlamak.
+       * Uygulama (WhatsNew.kt) `announcements` koleksiyonunu okur ve HER DUYURU
+       * AYRI BİR BELGEDİR; burada da tam olarak o yapıda yazılır.
+       *
+       * Güvenlik: yazma yetkisini bu sayfa değil, Firestore KURALLARI belirler.
+       * Sayfa herkese açık olsa bile yalnızca kural dosyasında izin verilen
+       * hesap yazabilir; başkası girerse yazma reddedilir.
+       *
+       * Belge kimliği olarak kalıcı `id` kullanılır: aynı duyuruyu tekrar
+       * yayınlamak kopya oluşturmaz, üzerine yazar.
+       */
+      const FB_CONFIG = {
+        apiKey: "AIzaSyARiszynU-DRTF6f2x8zq3p26dQKT0ew-o",
+        authDomain: "ihsplayer.firebaseapp.com",
+        projectId: "ihsplayer",
+        storageBucket: "ihsplayer.firebasestorage.app",
+        messagingSenderId: "845520617681",
+        appId: "1:845520617681:android:20be8412907b43f6d805f0"
+      };
+
+      /**
+       * Panel siteye konulduğunda yabancıların formu görmesini engeller.
+       *
+       * Buraya kendi hesap kimliğini yaz (Hesabım sayfasında "Hesap kimliği").
+       * BOŞ bırakılırsa kapı kapalı kalır — yerelde çalıştırırken işine yarar.
+       *
+       * NOT: Bu bir güvenlik duvarı DEĞİLDİR, sadece görünürlük içindir.
+       * Asıl koruma Firestore kurallarıdır: başkası ne yaparsa yapsın
+       * yazma isteği sunucuda reddedilir.
+       */
+      const ADMIN_UID = '';
+
+      let fsDb = null;
+      function fbHazir() {
+        if (typeof firebase === 'undefined') return false;
+        if (!firebase.apps.length) {
+          try { firebase.initializeApp(FB_CONFIG); } catch (_) { return false; }
+        }
+        if (!fsDb) fsDb = firebase.firestore();
+        return true;
+      }
+
+      const signInBtn = document.getElementById('signInBtn');
+      const publishBtn = document.getElementById('publishBtn');
+      const pullBtn = document.getElementById('pullBtn');
+      const authWho = document.getElementById('authWho');
+
+      if (fbHazir()) {
+        firebase.auth().onAuthStateChanged((user) => {
+          const girdi = !!user;
+          const yetkili = girdi && (!ADMIN_UID || user.uid === ADMIN_UID);
+          publishBtn.disabled = !yetkili;
+          pullBtn.classList.toggle('hidden', !yetkili);
+          authWho.classList.toggle('hidden', !girdi);
+          if (girdi) authWho.textContent = (user.email || '') + (yetkili ? '' : ' · yetkisiz');
+          signInBtn.textContent = girdi ? 'Çıkış' : 'Google ile Giriş';
+
+          // ADMIN_UID doluysa ve giren o değilse düzenleme alanları gizlenir.
+          const kapali = !!ADMIN_UID && !yetkili;
+          document.querySelectorAll('main, [data-admin]').forEach(el => {
+            el.classList.toggle('hidden', kapali);
+          });
+          const uyari = document.getElementById('yetkiUyarisi');
+          if (uyari) uyari.classList.toggle('hidden', !kapali);
+        });
+      } else {
+        signInBtn.disabled = true;
+        signInBtn.textContent = 'Firebase yüklenemedi';
+      }
+
+      signInBtn.addEventListener('click', async () => {
+        if (!fbHazir()) return;
+        if (firebase.auth().currentUser) { await firebase.auth().signOut(); return; }
+        try {
+          await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+          showToast('Giriş yapıldı');
+        } catch (e) {
+          // auth/unauthorized-domain: sayfanın açıldığı adres Firebase'de yetkili değil.
+          showToast(e && e.code === 'auth/unauthorized-domain'
+            ? 'Bu adres Firebase\'de yetkili değil'
+            : 'Giriş yapılamadı');
+        }
+      });
+
+      pullBtn.addEventListener('click', async () => {
+        if (!fbHazir()) return;
+        pullBtn.disabled = true;
+        try {
+          const snap = await fsDb.collection('announcements').get();
+          const hepsi = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          const ana = hepsi.find(x => x.id === 'whatsnew' || Array.isArray(x.notes)) || {};
+          state = {
+            enabled: ana.enabled !== false,
+            title: typeof ana.title === 'string' ? ana.title : 'Yenilikler',
+            title_en: typeof ana.title_en === 'string' ? ana.title_en : "What's New",
+            notes: Array.isArray(ana.notes) ? ana.notes.filter(Boolean) : [],
+            notes_en: Array.isArray(ana.notes_en) ? ana.notes_en.filter(Boolean) : [],
+            notifications: hepsi.filter(x => x !== ana)
+          };
+          const sk = document.getElementById('releaseVersion');
+          if (sk && typeof ana.version === 'string') sk.value = ana.version;
+          gelismisDoldur(ana);
+          resetForm(); renderAll();
+          showToast(hepsi.length + ' belge çekildi');
+        } catch (e) {
+          showToast('Çekilemedi: ' + (e && e.code ? e.code : 'hata'));
+        } finally {
+          pullBtn.disabled = false;
+        }
+      });
+
+      publishBtn.addEventListener('click', async () => {
+        if (!fbHazir() || !firebase.auth().currentUser) return;
+        const belgeler = buildExportJson();
+        if (!belgeler.length) { showToast('Yayınlanacak bir şey yok'); return; }
+        publishBtn.disabled = true;
+        const eskiMetin = publishBtn.textContent;
+        publishBtn.textContent = 'Yayınlanıyor…';
+        try {
+          // Tek toplu yazma: ya hepsi geçer ya hiçbiri. Yarım yayın olmaz.
+          const toplu = fsDb.batch();
+          belgeler.forEach((b) => {
+            const kimlik = String(b.id || '').trim() || ('n_' + Date.now());
+            toplu.set(fsDb.collection('announcements').doc(kimlik), b, { merge: true });
+          });
+          await toplu.commit();
+          showToast(belgeler.length + ' duyuru yayınlandı');
+        } catch (e) {
+          showToast(e && e.code === 'permission-denied'
+            ? 'Bu hesabın yazma yetkisi yok'
+            : 'Yayınlanamadı: ' + (e && e.code ? e.code : 'hata'));
+        } finally {
+          publishBtn.textContent = eskiMetin;
+          publishBtn.disabled = !firebase.auth().currentUser;
+        }
+      });
+
+      document.getElementById('notifDate').value = 'Bugün';
+      document.getElementById('notifDateEn').value = 'Today';
+      updateTypePills();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
