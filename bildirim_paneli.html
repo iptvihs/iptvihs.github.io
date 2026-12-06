@@ -254,6 +254,12 @@
             </div>
 
             <div id="formFieldsEn" class="hidden space-y-3.5">
+              <div class="flex items-center justify-between rounded-xl border border-sky-500/20 bg-sky-500/5 px-3 py-2">
+                <span class="text-[11px] text-sky-200">Türkçe metni tek tıkla İngilizceye çevir</span>
+                <button id="autoTranslateNotifBtn" type="button" class="rounded-lg border border-sky-500/35 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25">
+                  TR &rarr; EN Çevir
+                </button>
+              </div>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div class="sm:col-span-2">
                   <label for="notifTitleEn" class="mb-1.5 block text-xs font-medium text-zinc-400">Title (EN)</label>
@@ -377,7 +383,10 @@
         <div class="glass-card p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-white">Bildirimler (<span id="notifCount">0</span>)</h2>
-            <button id="clearNotifsBtn" type="button" class="text-xs font-medium text-zinc-500 transition hover:text-red-400">Tümünü Temizle</button>
+            <div class="flex items-center gap-3">
+              <button id="archiveExpiredBtn" type="button" class="text-xs font-medium text-amber-400 transition hover:text-amber-300">Süresi Dolanları Arşivle</button>
+              <button id="clearNotifsBtn" type="button" class="text-xs font-medium text-zinc-500 transition hover:text-red-400">Tümünü Temizle</button>
+            </div>
           </div>
           <div class="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
             <input id="notifSearch" type="text" placeholder="Başlık veya mesaj ara..." class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2" />
@@ -403,7 +412,10 @@
         <!-- Canlı Önizleme (TV / Mobil) -->
         <div class="glass-card p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-white">Canlı Önizleme</h2>
+            <div>
+              <h2 class="text-sm font-bold text-white">Canlı Önizleme &amp; Sürüm Simülatörü</h2>
+              <p id="simStatusLine" class="text-[10px] text-zinc-400">v1.1.8 (30) kullanıcısı bunu görür</p>
+            </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="previewModeNotif" type="button" class="rounded-md bg-white/15 px-2 py-0.5 font-semibold text-white">Bildirim</button>
@@ -417,6 +429,11 @@
                 <button id="previewLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
                 <button id="previewLangEn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">EN</button>
               </div>
+              <select id="simVersionSelect" class="input-dark rounded-lg px-2 py-0.5 text-[11px]">
+                <option value="30">v1.1.8 (30)</option>
+                <option value="29">v1.1.7 (29)</option>
+                <option value="28">v1.1.6 (28)</option>
+              </select>
             </div>
           </div>
 
@@ -469,6 +486,9 @@
             <div class="flex items-center gap-2">
               <button id="fillV118NotesBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
                 v1.1.8 Yükle
+              </button>
+              <button id="autoTranslateWnBtn" type="button" class="rounded-lg border border-sky-500/35 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/20">
+                TR &rarr; EN
               </button>
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="notesLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
@@ -555,7 +575,11 @@
         <div class="glass-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-white">Hızlı Canlı Kontroller</h2>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-white">Hızlı Canlı Kontroller</h2>
+                <span id="quickMaintBadge" class="rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Bakım: Kapalı</span>
+                <span id="quickUpdBadge" class="rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Güncelleme: Kapalı</span>
+              </div>
               <p class="text-[11px] text-zinc-500">Doğrudan Firestore'a etki eden tek tık aksiyonlar</p>
             </div>
             <button id="quickMaintBtn" type="button" disabled class="rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40">
@@ -1482,6 +1506,33 @@
               renderAll();
               showToast(nextArch ? 'Arşive taşındı' : 'Tekrar aktif edildi');
             });
+            if (item.important && !item.archived && item.enabled !== false && fsDb && firebase.auth().currentUser && liveSnapshots && liveSnapshots[item.id]) {
+              const rebBtn = document.createElement('button');
+              rebBtn.type = 'button';
+              rebBtn.className = 'rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20';
+              rebBtn.title = "Yeni ID ile yayınlayarak kullanıcıların açılış banner'ını tekrar görmesini sağlar";
+              rebBtn.textContent = "Banner'ı Yeniden Tetikle";
+              rebBtn.addEventListener('click', async () => {
+                if (!confirm("Bu bildirimi yeni ID ile tekrar yayınlayıp açılış banner'ını tüm kullanıcılarda yeniden göstermek istiyor musun?")) return;
+                try {
+                  const newId = 'notif_' + Date.now().toString(36);
+                  const fresh = Object.assign({}, item, { id: newId, archived: false, enabled: true, important: true, createdAt: Date.now(), order: Math.floor(Date.now() / 1000) });
+                  await fsDb.collection('announcements').doc(newId).set(fresh);
+                  await fsDb.collection('announcements').doc(item.id).set({ archived: true, enabled: false }, { merge: true });
+                  state.notifications[idx].archived = true;
+                  state.notifications[idx].enabled = false;
+                  state.notifications.unshift(fresh);
+                  liveSnapshots[item.id] = docComparable(state.notifications[idx + 1]);
+                  liveSnapshots[newId] = docComparable(fresh);
+                  lastSyncTime = new Date().toLocaleTimeString('tr-TR');
+                  renderAll();
+                  showToast("Yeni ID ile yayınlandı — banner tekrar tetiklendi!");
+                } catch (e) {
+                  showToast('Tetiklenemedi: ' + (e && e.code ? e.code : 'hata'));
+                }
+              });
+              actions.appendChild(rebBtn);
+            }
             actions.appendChild(archBtn);
 
             actions.appendChild(upBtn);
@@ -1584,6 +1635,7 @@
         const wnChanged = updateWhatsNewBadge();
         updateSyncBanner(hasUnsaved || wnChanged);
         document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+        updateQuickControlBadges();
         updatePreview();
       }
 
@@ -2674,6 +2726,131 @@
       updatePlatformPills();
       updateVersionUi();
 
+
+
+      // ── Hızlı Kontrol Durum Rozetleri & Simülatör ──
+      function updateQuickControlBadges() {
+        const m = state.notifications.find(n => n.id === 'system_maintenance');
+        const mOn = !!(m && !m.archived && m.enabled !== false);
+        const mb = document.getElementById('quickMaintBadge');
+        if (mb) {
+          mb.textContent = mOn ? 'Bakım: AÇIK' : 'Bakım: Kapalı';
+          mb.className = mOn
+            ? 'rounded-md border border-amber-500/40 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300'
+            : 'rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400';
+        }
+        const u = state.notifications.find(n => n.id === 'update_prompt');
+        const uOn = !!(u && !u.archived && u.enabled !== false);
+        const ub = document.getElementById('quickUpdBadge');
+        if (ub) {
+          ub.textContent = uOn ? 'Güncelleme: AÇIK' : 'Güncelleme: Kapalı';
+          ub.className = uOn
+            ? 'rounded-md border border-red-500/40 bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-300'
+            : 'rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400';
+        }
+      }
+
+      function updateSimulatorStatus() {
+        const line = document.getElementById('simStatusLine');
+        const vc = parseInt(document.getElementById('simVersionSelect')?.value || '30', 10);
+        if (!line) return;
+        const verMap = { 30: '1.1.8', 29: '1.1.7', 28: '1.1.6' };
+        const verName = verMap[vc] || '1.1.8';
+        if (previewMode === 'wn') {
+          const upTo = parseInt(document.getElementById('advUpTo')?.value || '0', 10) || 0;
+          const fromV = parseInt(document.getElementById('advFrom')?.value || '0', 10) || 0;
+          const start = (document.getElementById('advStart')?.value || '').trim();
+          const end = (document.getElementById('advEnd')?.value || '').trim();
+          const today = new Date().toISOString().slice(0, 10);
+          let vis = state.enabled && (state.notes.length > 0 || state.notes_en.length > 0);
+          if (upTo > 0 && vc > upTo) vis = false;
+          if (fromV > 0 && vc < fromV) vis = false;
+          if (start && today < start) vis = false;
+          if (end && today > end) vis = false;
+          line.textContent = 'v' + verName + ' (' + vc + ') kullanıcısı: ' + (vis ? 'Yenilikler GÖRÜNÜR' : 'Yenilikler GİZLİ');
+          line.className = vis ? 'text-[10px] font-semibold text-emerald-400' : 'text-[10px] font-semibold text-amber-400';
+        } else {
+          line.textContent = 'v' + verName + ' (' + vc + ') · ' + (previewLang === 'en' ? 'EN' : 'TR') + ' görünümü';
+          line.className = 'text-[10px] text-zinc-400';
+        }
+      }
+      document.getElementById('simVersionSelect')?.addEventListener('change', updateSimulatorStatus);
+
+      async function translateTrToEn(str) {
+        if (!str || !str.trim()) return '';
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=en&dt=t&q=' + encodeURIComponent(str);
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        return (data && Array.isArray(data[0])) ? data[0].map(p => p[0] || '').join('') : '';
+      }
+
+      document.getElementById('autoTranslateNotifBtn')?.addEventListener('click', async () => {
+        const trTitle = (document.getElementById('notifTitle')?.value || '').trim();
+        const trBody = (document.getElementById('notifBody')?.value || '').trim();
+        if (!trTitle && !trBody) { showToast('Önce Türkçe başlık veya mesaj yaz'); return; }
+        const btn = document.getElementById('autoTranslateNotifBtn');
+        btn.disabled = true;
+        btn.textContent = 'Çevriliyor…';
+        try {
+          const [enT, enB] = await Promise.all([
+            trTitle ? translateTrToEn(trTitle) : Promise.resolve(''),
+            trBody ? translateTrToEn(trBody) : Promise.resolve('')
+          ]);
+          if (enT) document.getElementById('notifTitleEn').value = enT;
+          if (enB) document.getElementById('notifBodyEn').value = enB;
+          saveState();
+          updatePreview();
+          showToast('İngilizceye çevrildi (kontrol edebilirsin)');
+        } catch (_) {
+          showToast('Otomatik çeviri servisine ulaşılamadı');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'TR → EN Çevir';
+        }
+      });
+
+      document.getElementById('autoTranslateWnBtn')?.addEventListener('click', async () => {
+        if (!state.title && !state.notes.length) { showToast('Önce Türkçe Yenilikler ekle'); return; }
+        const btn = document.getElementById('autoTranslateWnBtn');
+        btn.disabled = true;
+        try {
+          if (state.title) state.title_en = await translateTrToEn(state.title);
+          if (state.notes.length) {
+            const joined = state.notes.join('\n');
+            const translated = await translateTrToEn(joined);
+            state.notes_en = translated.split('\n').map(s => s.trim()).filter(Boolean);
+          }
+          notesLang = 'en';
+          setSegActive(document.getElementById('notesLangTr'), document.getElementById('notesLangEn'), 'en');
+          renderAll();
+          showToast('Yenilikler İngilizceye çevrildi');
+        } catch (_) {
+          showToast('Otomatik çeviri servisine ulaşılamadı');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('archiveExpiredBtn')?.addEventListener('click', async () => {
+        const today = new Date().toISOString().slice(0, 10);
+        const expired = state.notifications.filter(n => !n.archived && n.end && n.end < today);
+        if (!expired.length) { showToast('Bitiş tarihi geçmiş aktif bildirim yok'); return; }
+        if (!confirm(expired.length + ' adet süresi dolmuş bildirimi arşive almak istiyor musun?')) return;
+        expired.forEach(n => { n.archived = true; n.enabled = false; });
+        if (fsDb && firebase.auth().currentUser) {
+          const batch = fsDb.batch();
+          expired.forEach(n => {
+            if (liveSnapshots && liveSnapshots[n.id]) {
+              batch.set(fsDb.collection('announcements').doc(n.id), { archived: true, enabled: false }, { merge: true });
+              liveSnapshots[n.id] = docComparable(n);
+            }
+          });
+          await batch.commit();
+        }
+        renderAll();
+        showToast(expired.length + ' süresi dolmuş bildirim arşive alındı');
+      });
 
       renderAll();
     })();
