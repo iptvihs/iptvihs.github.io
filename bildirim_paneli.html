@@ -177,7 +177,7 @@
         Bildirimler &amp; Yenilikler
       </button>
       <button type="button" data-tab="support" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
-        Kullanıcı &amp; Hediye Yönetimi
+        Kullanıcı &amp; Cihaz Desteği
       </button>
       <button type="button" data-tab="config" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
         Uzaktan Ayarlar (meta/appConfig)
@@ -582,8 +582,8 @@
       <div class="glass-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-bold text-white">Kullanıcı, Cihaz &amp; Hediye Premium Merkezi</h2>
-            <p class="text-xs text-zinc-500">Gmail veya UID ile kullanıcı bul; tek tıkla Hediye Premium ver/iptal et, cihaz slotu aç veya hatalı profili sil.</p>
+            <h2 class="text-base font-bold text-white">Kullanıcı &amp; Cihaz Destek Merkezi</h2>
+            <p class="text-xs text-zinc-500">UID veya Gmail ile kullanıcı bul; abonelik durumunu, 5 cihaz slotunu ve IPTV profillerini inceleyip hatalı kayıtları sil.</p>
           </div>
           <span class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
             Ücretsiz Spark Modu · Doğrudan Firestore
@@ -2183,67 +2183,21 @@
       }
       document.getElementById('loadUsersBtn')?.addEventListener('click', () => loadUsersList(false));
 
-      function renderUserHeaderAndGift(userDoc, giftDoc, uid) {
+      function renderUserHeader(userDoc, uid) {
         const box = document.getElementById('supportUserHeaderCard');
         if (!box) return;
-        const nowSec = Math.floor(Date.now() / 1000);
-        const giftActive = !!(giftDoc && giftDoc.active && (giftDoc.untilEpochSec === 0 || (giftDoc.untilEpochSec && giftDoc.untilEpochSec > nowSec)));
-        const giftText = giftActive
-          ? (giftDoc.untilEpochSec === 0 ? 'Aktif · Süresiz Hediye' : ('Aktif · Bitiş: ' + fmtTs(giftDoc.untilEpochSec)))
-          : 'Hediye Premium Yok';
         const label = (userDoc && (userDoc.email || userDoc.displayName)) ? escHtml(userDoc.email || userDoc.displayName) : ('UID: ' + escHtml(uid));
-        box.innerHTML = '<div class="flex flex-wrap items-start justify-between gap-3">' +
+        box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-3">' +
           '<div>' +
             '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Kullanıcı Hesabı</div>' +
             '<div class="mt-0.5 text-sm font-bold text-white">' + label + '</div>' +
             '<div class="mt-0.5 font-mono text-[10px] text-zinc-400">UID: ' + escHtml(uid) +
             (userDoc && userDoc.lastSignInAt ? (' · Son giriş: ' + fmtTs(userDoc.lastSignInAt)) : '') + '</div>' +
           '</div>' +
-          '<div class="text-right">' +
-            '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Hediye Premium (Firestore)</div>' +
-            '<div class="mt-0.5 text-xs font-bold ' + (giftActive ? 'text-amber-300' : 'text-zinc-400') + '">' + giftText + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">' +
-          '<span class="text-[11px] font-semibold text-zinc-300">Tek Tık Hediye Premium:</span>' +
-          '<select id="giftDaysSelect" class="input-dark rounded-lg px-2.5 py-1.5 text-xs">' +
-            '<option value="7">7 Gün</option>' +
-            '<option value="30" selected>30 Gün</option>' +
-            '<option value="90">90 Gün</option>' +
-            '<option value="365">365 Gün</option>' +
-            '<option value="0">Süresiz</option>' +
-          '</select>' +
-          '<button id="giftGrantBtn" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-400">Hediye Ver</button>' +
-          (giftActive ? '<button id="giftRevokeBtn" type="button" class="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20">Hediyeyi İptal Et</button>' : '') +
+          '<button id="copySupportUidBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold text-zinc-300 hover:border-white/25 hover:text-white">UID Kopyala</button>' +
         '</div>';
-
-        const giftRef = fsDb.collection('users').doc(uid).collection('premium').doc('gift');
-        document.getElementById('giftGrantBtn')?.addEventListener('click', async () => {
-          const daysVal = parseInt(document.getElementById('giftDaysSelect')?.value || '30', 10);
-          const now = Math.floor(Date.now() / 1000);
-          try {
-            await giftRef.set({
-              active: true,
-              untilEpochSec: daysVal === 0 ? 0 : now + daysVal * 86400,
-              grantedAt: now,
-              grantedBy: (firebase.auth().currentUser && firebase.auth().currentUser.email) || 'admin',
-              days: daysVal
-            });
-            showToast(daysVal === 0 ? 'Süresiz Hediye Premium yazıldı' : (daysVal + ' günlük Hediye Premium yazıldı'));
-            lookupSupportUser();
-          } catch (e) {
-            showToast('Hediye yazılamadı: ' + (e && e.code ? e.code : 'hata'));
-          }
-        });
-        document.getElementById('giftRevokeBtn')?.addEventListener('click', async () => {
-          if (!confirm('Bu kullanıcının Hediye Premium kaydını silmek istediğine emin misin?')) return;
-          try {
-            await giftRef.delete();
-            showToast('Hediye Premium iptal edildi');
-            lookupSupportUser();
-          } catch (e) {
-            showToast('Silinemedi: ' + (e && e.code ? e.code : 'hata'));
-          }
+        document.getElementById('copySupportUidBtn')?.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(uid); showToast('UID kopyalandı'); } catch (_) {}
         });
       }
 
@@ -2282,9 +2236,8 @@
           } catch (_) {}
 
           const userRef = fsDb.collection('users').doc(uid);
-          const [premSnap, giftSnap, devSnap, profSnap, setSnap, chanSnap, listsSnap] = await Promise.all([
+          const [premSnap, devSnap, profSnap, setSnap, chanSnap, listsSnap] = await Promise.all([
             userRef.collection('premium').doc('state').get(),
-            userRef.collection('premium').doc('gift').get(),
             userRef.collection('devices').get(),
             userRef.collection('playlists').get(),
             userRef.collection('settings').doc('app').get(),
@@ -2293,7 +2246,6 @@
           ]);
 
           const premData = premSnap.exists ? (premSnap.data() || {}) : null;
-          const giftData = giftSnap.exists ? (giftSnap.data() || {}) : null;
           const devs = devSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           const profs = profSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           const setData = setSnap.exists ? (setSnap.data() || {}) : null;
@@ -2301,7 +2253,7 @@
           const listCount = listsSnap.size;
 
           document.getElementById('supportResultBox')?.classList.remove('hidden');
-          renderUserHeaderAndGift(userDocData, giftData, uid);
+          renderUserHeader(userDocData, uid);
 
           // 1. Abonelik / PremiumMirror
           const pCard = document.getElementById('supportPremCard');
