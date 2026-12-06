@@ -433,12 +433,18 @@
 
         <!-- TV Giriş · Yenilikler (TR / EN) -->
         <div class="glass-card p-5">
-          <div class="mb-3 flex items-center justify-between gap-2">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold text-white">TV Giriş · Yenilikler</h2>
-              <p class="text-[11px] text-zinc-500">TR ve EN sürüm notları · sırala ve düzenle</p>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-white">Yenilikler (Giriş · Popup · Splash)</h2>
+                <span id="whatsNewSyncBadge" class="rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Yerel</span>
+              </div>
+              <p class="text-[11px] text-zinc-500">TV/Mobil Giriş, Güncelleme Popup ve Splash tek yerden yönetilir</p>
             </div>
             <div class="flex items-center gap-2">
+              <button id="fillV118NotesBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
+                v1.1.8 Yükle
+              </button>
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="notesLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
                 <button id="notesLangEn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">EN</button>
@@ -460,6 +466,9 @@
           </div>
 
           <ul id="notesList" class="space-y-1.5"></ul>
+          <button id="publishWhatsNewBtn" type="button" disabled class="mt-3 flex w-full items-center justify-center rounded-xl border border-red-500/35 bg-red-600/15 px-3 py-2 text-xs font-bold text-red-200 transition hover:bg-red-600/25 disabled:cursor-not-allowed disabled:opacity-40">
+            Yenilikleri Firestore'a Yayınla
+          </button>
 
           <details class="mt-4 rounded-xl border border-white/10 bg-white/[0.02]">
             <summary class="cursor-pointer px-3 py-2 text-[11px] font-semibold text-zinc-300">Gelişmiş yayın ayarları (Yenilikler)</summary>
@@ -525,16 +534,24 @@
         title: 'v1.1.8 Yenilikleri',
         title_en: "What's New in v1.1.8",
         notes: [
-          'Daha hızlı açılış: yükleme ekranındaki %100 sonrası bekleme kaldırıldı',
-          'TV Sesli Arama ve Oyuncu/Yönetmen araması eklendi',
-          'Modern OLED ve Buzlu Cam temaları ile yenilenen Canlı TV Yayın Bilgisi',
-          'RAM dostu EPG yayın hatırlatıcısı ve güncellenen TV Yayın Rehberi'
+          'Mobilde Chromecast desteği — TV\'ye aktarma (Premium)',
+          'TV Ana Menü: #1 TREND özet şeridi, odak kenar kesilmesi ve D-Pad düzeltmeleri',
+          'Mobil Ana Menü & Arama: Bağımsız arama ekranı, yazım hatası toleransı ve oyuncu/yönetmen araması',
+          'TV\'de çift motorlu Sesli Arama eklendi',
+          'Daha hızlı açılış: %100 sonrası bekleme kaldırıldı, RAM ve kaydırma performansı artırıldı',
+          'Modern OLED ve Buzlu Cam dahil 12 yeni tema (ücretsiz) + 16 ayar için tam bulut eşitleme (Premium)',
+          'Minimal Canlı TV Yayın Bilgisi, yenilenen TV EPG Rehberi, Catch-Up (Premium) ve RAM dostu hatırlatıcılar (3 ücretsiz, sınırsız Premium)',
+          'Premium & Abonelik: Ücretsiz deneme teklifi, 5 cihaz listesinde gerçek cihaz adı, "Hakkımı Yenile" ile anında slot açma ve web senkronu'
         ],
         notes_en: [
-          'Faster startup: eliminated post-100% splash screen stall',
-          'Added TV Voice Search and Cast/Director search',
-          'Modern OLED & Frosted Glass themes with minimal Live TV Stream Info',
-          'RAM-friendly EPG program reminders and upgraded TV EPG Guide'
+          'Chromecast support on mobile — cast to TV (Premium)',
+          'TV Home: #1 TREND overview strip, focus border clipping fix, and smoother D-Pad navigation',
+          'Mobile Home & Search: Dedicated search screen, typo tolerance, and actor/director search',
+          'Added dual-engine TV Voice Search',
+          'Faster startup: eliminated post-100% stall and improved RAM & scrolling performance',
+          '12 refreshed themes including Modern OLED & Frosted Glass (Free) + full 16-setting cloud sync (Premium)',
+          'Minimal Live TV Stream Info, upgraded TV EPG Guide, Catch-Up (Premium), and RAM-friendly reminders (3 free, unlimited Premium)',
+          'Premium & Billing: Free trial offer support, friendly device names in 5-device list, instant slot unlock on Refresh, and web sync'
         ],
         notifications: [
           {
@@ -591,6 +608,7 @@
       let toastTimer = null;
       let autoPulledUid = null;
       let liveSnapshots = null;
+      let liveWhatsNewSnapshot = null;
       let lastSyncTime = "";
 
       function readFormExtra() {
@@ -909,6 +927,38 @@
           return { key: 'paused', label: 'Pasif / Eski', cls: 'bg-zinc-700/40 text-zinc-400' };
         }
         return { key: 'live', label: 'Yayında', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' };
+      }
+
+      function whatsNewComparable() {
+        return JSON.stringify({
+          enabled: state.enabled,
+          title: state.title.trim(),
+          title_en: state.title_en.trim(),
+          notes: state.notes.map(s => s.trim()).filter(Boolean),
+          notes_en: state.notes_en.map(s => s.trim()).filter(Boolean)
+        });
+      }
+
+      function updateWhatsNewBadge() {
+        const b = document.getElementById('whatsNewSyncBadge');
+        if (!b) return;
+        if (!liveWhatsNewSnapshot) {
+          b.className = 'rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300';
+          b.textContent = 'Yerel';
+          return false;
+        }
+        const changed = liveWhatsNewSnapshot !== whatsNewComparable();
+        if (changed) {
+          b.className = 'rounded-md border border-amber-500/30 bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300';
+          b.textContent = 'Güncellenecek';
+        } else if (!state.enabled) {
+          b.className = 'rounded-md bg-zinc-700/40 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400';
+          b.textContent = 'Pasif';
+        } else {
+          b.className = 'rounded-md border border-emerald-500/30 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
+          b.textContent = 'Yayında';
+        }
+        return changed;
       }
 
       function updateSyncBanner(hasUnsaved) {
@@ -1270,7 +1320,8 @@
             });
           }
         }
-        updateSyncBanner(hasUnsaved);
+        const wnChanged = updateWhatsNewBadge();
+        updateSyncBanner(hasUnsaved || wnChanged);
         document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
         updatePreview();
       }
@@ -1730,6 +1781,13 @@
           };
           liveSnapshots = {};
           notifsOnly.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
+          liveWhatsNewSnapshot = ana && ana.id ? JSON.stringify({
+            enabled: ana.enabled !== false,
+            title: (ana.title || '').trim(),
+            title_en: (ana.title_en || '').trim(),
+            notes: Array.isArray(ana.notes) ? ana.notes.map(s => String(s).trim()).filter(Boolean) : [],
+            notes_en: Array.isArray(ana.notes_en) ? ana.notes_en.map(s => String(s).trim()).filter(Boolean) : []
+          }) : null;
           lastSyncTime = new Date().toLocaleTimeString('tr-TR');
           const sk = document.getElementById('releaseVersion');
           if (sk && typeof ana.version === 'string') sk.value = ana.version;
@@ -1751,6 +1809,7 @@
           const yetkili = girdi && ((!ADMIN_UID && !ADMIN_EMAIL) || uidMatch || emailMatch);
           publishBtn.disabled = !yetkili;
           document.getElementById('addAndPublishBtn').disabled = !yetkili;
+          document.getElementById('publishWhatsNewBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
@@ -1802,6 +1861,17 @@
 
       pullBtn.addEventListener('click', () => pullFromFirestore(false));
       document.getElementById('refreshLiveBtn')?.addEventListener('click', () => pullFromFirestore(false));
+      document.getElementById('publishWhatsNewBtn')?.addEventListener('click', () => document.getElementById('publishBtn').click());
+      document.getElementById('fillV118NotesBtn')?.addEventListener('click', () => {
+        state.title = defaultState.title;
+        state.title_en = defaultState.title_en;
+        state.notes = defaultState.notes.slice();
+        state.notes_en = defaultState.notes_en.slice();
+        const rv = document.getElementById('releaseVersion');
+        if (rv && !rv.value.trim()) rv.value = '1.1.8';
+        renderAll();
+        showToast('v1.1.8 yenilikleri (TR + EN) yüklendi');
+      });
 
       publishBtn.addEventListener('click', async () => {
         if (!fbHazir() || !firebase.auth().currentUser) return;
@@ -1828,6 +1898,7 @@
           await toplu.commit();
           liveSnapshots = {};
           state.notifications.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
+          liveWhatsNewSnapshot = whatsNewComparable();
           lastSyncTime = new Date().toLocaleTimeString('tr-TR');
           renderAll();
           showToast(belgeler.length + ' duyuru yayınlandı');
