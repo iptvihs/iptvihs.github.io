@@ -181,8 +181,8 @@
         <div id="kpiActive" class="mt-0.5 text-xl font-bold text-emerald-400">0</div>
       </div>
       <div class="glass-card px-4 py-3">
-        <div class="text-[11px] font-medium text-zinc-500">Açılış Banner'ı</div>
-        <div id="kpiBanner" class="mt-0.5 text-xl font-bold text-red-400">0</div>
+        <div class="text-[11px] font-medium text-zinc-500">Arşiv / Önceki</div>
+        <div id="kpiArchived" class="mt-0.5 text-xl font-bold text-amber-400">0</div>
       </div>
       <div class="glass-card px-4 py-3">
         <div class="text-[11px] font-medium text-zinc-500">Yenilik Maddesi</div>
@@ -228,7 +228,7 @@
                   <input id="notifTitle" type="text" placeholder="Örn: v1.1.8 Yayında" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
                 <div>
-                  <label for="notifDate" class="mb-1.5 block text-xs font-medium text-zinc-400">Tarih (TR)</label>
+                  <div class="mb-1.5 flex items-center justify-between"><label for="notifDate" class="text-xs font-medium text-zinc-400">Tarih (TR)</label><button id="autoDateBtn" type="button" class="text-[10px] font-semibold text-sky-400 hover:text-sky-300">Bugünü Yaz</button></div>
                   <input id="notifDate" type="text" placeholder="Bugün" class="input-dark w-full rounded-xl px-3.5 py-2.5 text-sm" />
                 </div>
               </div>
@@ -371,7 +371,8 @@
               <option value="live">Yayında (Canlı)</option>
               <option value="pending">Yeni / Güncellenecek (Taslak)</option>
               <option value="active">Sadece Aktif</option>
-              <option value="paused">Pasif / Eskiler</option>
+              <option value="paused">Pasif (Gizli)</option>
+              <option value="archived">Önceki Bildirimler (Arşiv)</option>
               <option value="tr">Sadece TR</option>
               <option value="en">Sadece EN</option>
               <option value="tv">Sadece TV</option>
@@ -388,7 +389,11 @@
         <div class="glass-card p-5">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-white">Canlı Önizleme</h2>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
+                <button id="previewModeNotif" type="button" class="rounded-md bg-white/15 px-2 py-0.5 font-semibold text-white">Bildirim</button>
+                <button id="previewModeWn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">Yenilikler</button>
+              </div>
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="previewDevTv" type="button" class="rounded-md bg-white/15 px-2 py-0.5 font-semibold text-white">TV</button>
                 <button id="previewDevMob" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">Mobil</button>
@@ -408,7 +413,7 @@
               </div>
             </div>
 
-            <div class="my-4 rounded-xl border border-red-500/55 bg-white/[0.05] p-3.5 shadow-xl">
+            <div id="previewNotifCard" class="my-4 rounded-xl border border-red-500/55 bg-white/[0.05] p-3.5 shadow-xl">
               <div class="flex items-start gap-3">
                 <div id="previewIconBox" class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-red-600/15 text-[#e50914]">
                   <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
@@ -422,6 +427,11 @@
                   <p id="previewMeta" class="mt-1.5 text-[10px] font-medium text-red-400"></p>
                 </div>
               </div>
+            </div>
+
+            <div id="previewWnCard" class="hidden my-3 rounded-xl border border-white/15 bg-white/[0.04] p-3.5 shadow-xl">
+              <p id="previewWnTitle" class="text-sm font-bold text-white"></p>
+              <ul id="previewWnList" class="mt-2 space-y-1 text-[11px] text-zinc-300"></ul>
             </div>
 
             <div class="flex items-center justify-between text-[10px] text-zinc-500">
@@ -496,6 +506,12 @@
                   <label for="advFrom" class="mb-1 block text-[10px] font-medium text-zinc-500">Şu versionCode ve ÜSTÜNE</label>
                   <input id="advFrom" type="number" min="0" placeholder="0" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
                 </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400">
+                <span>Hızlı versionCode (altına):</span>
+                <button type="button" data-vc="28" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.6 (28)</button>
+                <button type="button" data-vc="29" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.7 (29)</button>
+                <button type="button" data-vc="30" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.8 (30)</button>
               </div>
               <div class="grid grid-cols-[1fr_auto] gap-2">
                 <div>
@@ -605,11 +621,48 @@
       let notesLang = 'tr';
       let previewLang = 'tr';
       let previewDevice = 'tv';
+      let previewMode = 'notif';
       let toastTimer = null;
       let autoPulledUid = null;
       let liveSnapshots = null;
       let liveWhatsNewSnapshot = null;
       let lastSyncTime = "";
+
+      function readFormDraft() {
+        const g = (id) => (document.getElementById(id)?.value || '');
+        return {
+          title: g('notifTitle'), body: g('notifBody'), date: g('notifDate'),
+          title_en: g('notifTitleEn'), body_en: g('notifBodyEn'), date_en: g('notifDateEn'),
+          link: g('notifLink'), start: g('notifStart'), end: g('notifEnd'),
+          type: selectedType, target: selectedTarget, platform: selectedPlatform,
+          version_mode: g('notifVersionMode') || 'all',
+          version_target: g('notifVersionTarget'),
+          important: formImportant, enabled: formItemEnabled
+        };
+      }
+
+      function applyFormDraft(d) {
+        if (!d || typeof d !== 'object') return;
+        const w = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.value = String(v); };
+        w('notifTitle', d.title || ''); w('notifBody', d.body || '');
+        if (d.date) w('notifDate', d.date);
+        w('notifTitleEn', d.title_en || ''); w('notifBodyEn', d.body_en || '');
+        if (d.date_en) w('notifDateEn', d.date_en);
+        w('notifLink', d.link || ''); w('notifStart', d.start || ''); w('notifEnd', d.end || '');
+        if (d.type) selectedType = d.type;
+        if (d.target) selectedTarget = d.target;
+        if (d.platform) selectedPlatform = d.platform;
+        if (d.version_mode) w('notifVersionMode', d.version_mode);
+        if (d.version_target != null) w('notifVersionTarget', d.version_target);
+        if (typeof d.important === 'boolean') {
+          formImportant = d.important;
+          document.getElementById('importantToggle')?.classList.toggle('on', formImportant);
+        }
+        if (typeof d.enabled === 'boolean') {
+          formItemEnabled = d.enabled;
+          document.getElementById('itemEnabledToggle')?.classList.toggle('on', formItemEnabled);
+        }
+      }
 
       function readFormExtra() {
         const g = (id) => (document.getElementById(id)?.value || '').trim();
@@ -641,7 +694,7 @@
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, extra: readFormExtra() }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, extra: readFormExtra(), formDraft: editingId ? null : readFormDraft() }));
         } catch (_) {}
       }
 
@@ -723,10 +776,13 @@
         }
 
         state.notifications.forEach((n, i) => {
-          const itemEnabled = state.enabled && (n.enabled !== false);
+          const isArchived = Boolean(n.archived);
+          const itemEnabled = !isArchived && state.enabled && (n.enabled !== false);
           belgeler.push({
             id: n.id,
             enabled: itemEnabled,
+            archived: isArchived,
+            createdAt: n.createdAt || Date.now(),
             title: n.title,
             title_en: n.title_en || '',
             body: n.body,
@@ -842,7 +898,31 @@
           frameEl.className = 'tv-frame relative flex min-h-[215px] flex-col justify-between p-4';
         }
 
+        const notifCardEl = document.getElementById('previewNotifCard');
+        const wnCardEl = document.getElementById('previewWnCard');
+
         const isEn = previewLang === 'en';
+
+        if (previewMode === 'wn') {
+          notifCardEl?.classList.add('hidden');
+          wnCardEl?.classList.remove('hidden');
+          bannerEl?.classList.add('opacity-25');
+          document.getElementById('previewBannerText').textContent = isEn ? "What's New Screen" : 'Yenilikler Ekranı';
+          document.getElementById('previewWnTitle').textContent = (isEn && state.title_en) ? state.title_en : (state.title || 'Yenilikler');
+          const wnUl = document.getElementById('previewWnList');
+          wnUl.innerHTML = '';
+          const arr = (isEn && state.notes_en.length) ? state.notes_en : state.notes;
+          arr.forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = '• ' + t;
+            wnUl.appendChild(li);
+          });
+          document.getElementById('previewFooterLeft').textContent = (previewDevice === 'mob' ? 'Mobil · ' : 'TV · ') + (isEn ? 'Login / Popup' : 'Giriş / Popup');
+          bannerHint.textContent = state.enabled ? 'Durum: Aktif' : 'Durum: Pasif';
+          return;
+        }
+        notifCardEl?.classList.remove('hidden');
+        wnCardEl?.classList.add('hidden');
         const dispTitle = (isEn && src.title_en) ? src.title_en : src.title;
         const dispBody = (isEn && src.body_en) ? src.body_en : (src.body || (isEn ? 'Notification body appears here.' : 'Mesaj içeriği burada görünür.'));
         const dispDate = (isEn && src.date_en) ? src.date_en : (src.date || (isEn ? 'Today' : 'Bugün'));
@@ -891,7 +971,8 @@
 
       function docComparable(n) {
         return JSON.stringify({
-          enabled: state.enabled && (n.enabled !== false),
+          archived: Boolean(n.archived),
+          enabled: !n.archived && state.enabled && (n.enabled !== false),
           title: n.title || '',
           title_en: n.title_en || '',
           body: n.body || '',
@@ -911,10 +992,13 @@
       }
 
       function getNotifSyncStatus(item) {
+        if (item.archived) {
+          return { key: 'archived', label: 'Arşiv (Önceki)', cls: 'bg-zinc-700/50 text-zinc-300 border border-white/10' };
+        }
         const isOn = state.enabled && (item.enabled !== false);
         if (!liveSnapshots) {
           return isOn ? { key: 'draft', label: 'Yerel', cls: 'bg-zinc-500/20 text-zinc-300' }
-                      : { key: 'paused', label: 'Pasif / Eski', cls: 'bg-zinc-700/40 text-zinc-400' };
+                      : { key: 'paused', label: 'Pasif', cls: 'bg-zinc-700/40 text-zinc-400' };
         }
         const live = liveSnapshots[item.id];
         if (!live) {
@@ -924,18 +1008,21 @@
           return { key: 'modified', label: 'Güncellenecek', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30' };
         }
         if (!isOn) {
-          return { key: 'paused', label: 'Pasif / Eski', cls: 'bg-zinc-700/40 text-zinc-400' };
+          return { key: 'paused', label: 'Pasif', cls: 'bg-zinc-700/40 text-zinc-400' };
         }
         return { key: 'live', label: 'Yayında', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' };
       }
 
       function whatsNewComparable() {
+        const extra = readFormExtra();
         return JSON.stringify({
           enabled: state.enabled,
           title: state.title.trim(),
           title_en: state.title_en.trim(),
           notes: state.notes.map(s => s.trim()).filter(Boolean),
-          notes_en: state.notes_en.map(s => s.trim()).filter(Boolean)
+          notes_en: state.notes_en.map(s => s.trim()).filter(Boolean),
+          version: extra.version, once: extra.once, start: extra.start, end: extra.end,
+          upTo: extra.upTo, from: extra.from, advLink: extra.advLink, advLinkLabel: extra.advLinkLabel
         });
       }
 
@@ -992,11 +1079,11 @@
 
         // KPIs
         const total = state.notifications.length;
-        const activeCount = state.enabled ? state.notifications.filter(n => n.enabled !== false).length : 0;
-        const bannerCount = state.enabled ? state.notifications.filter(n => n.enabled !== false && n.important).length : 0;
+        const activeCount = state.enabled ? state.notifications.filter(n => !n.archived && n.enabled !== false).length : 0;
+        const archivedCount = state.notifications.filter(n => Boolean(n.archived)).length;
         document.getElementById('kpiTotal').textContent = String(total);
         document.getElementById('kpiActive').textContent = String(activeCount);
-        document.getElementById('kpiBanner').textContent = String(bannerCount);
+        document.getElementById('kpiArchived').textContent = String(archivedCount);
         document.getElementById('kpiNotes').textContent = String((notesLang === 'en' ? state.notes_en : state.notes).length);
         document.getElementById('notifCount').textContent = String(total);
 
@@ -1014,7 +1101,8 @@
             if (flt === 'live' && st !== 'live') return false;
             if (flt === 'pending' && st !== 'new' && st !== 'modified') return false;
             if (flt === 'active' && item.enabled === false) return false;
-            if (flt === 'paused' && item.enabled !== false) return false;
+            if (flt === 'paused' && (item.archived || item.enabled !== false)) return false;
+            if (flt === 'archived' && !item.archived) return false;
             if (flt === 'tr' && item.target !== 'tr') return false;
             if (flt === 'en' && item.target !== 'en') return false;
             if (flt === 'tv' && item.platform !== 'tv') return false;
@@ -1116,6 +1204,12 @@
 
             left.appendChild(topLine);
             left.appendChild(bodyEl);
+            if (item.createdAt) {
+              const dtEl = document.createElement('div');
+              dtEl.className = 'mt-1 text-[10px] text-zinc-500';
+              dtEl.textContent = 'Kayıt: ' + new Date(item.createdAt).toLocaleString('tr-TR');
+              left.appendChild(dtEl);
+            }
 
             const toggleBtn = document.createElement('button');
             toggleBtn.type = 'button';
@@ -1201,27 +1295,36 @@
               showToast('Bildirim silindi');
             });
 
-            if (fsDb && firebase.auth().currentUser && liveSnapshots && liveSnapshots[item.id]) {
-              const unpubBtn = document.createElement('button');
-              unpubBtn.type = 'button';
-              unpubBtn.className = 'rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20';
-              unpubBtn.textContent = 'Canlıdan Kaldır';
-              unpubBtn.addEventListener('click', async () => {
-                if (!confirm('"' + item.title + '" bildirimini canlı Firestore\'dan hemen kaldırmak istiyor musun?')) return;
+            const archBtn = document.createElement('button');
+            archBtn.type = 'button';
+            archBtn.className = item.archived
+              ? 'rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20'
+              : 'rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20';
+            archBtn.textContent = item.archived ? 'Tekrar Yayına Al' : 'Arşive Al (Gizle)';
+            archBtn.addEventListener('click', async () => {
+              const nextArch = !item.archived;
+              state.notifications[idx].archived = nextArch;
+              if (!nextArch) state.notifications[idx].enabled = true;
+              if (fsDb && firebase.auth().currentUser && liveSnapshots && liveSnapshots[item.id]) {
                 try {
-                  await fsDb.collection('announcements').doc(item.id).delete();
-                  delete liveSnapshots[item.id];
-                  state.notifications = state.notifications.filter(n => n.id !== item.id);
-                  if (editingId === item.id) resetForm();
+                  await fsDb.collection('announcements').doc(item.id).set({
+                    archived: nextArch,
+                    enabled: !nextArch && state.enabled
+                  }, { merge: true });
+                  liveSnapshots[item.id] = docComparable(state.notifications[idx]);
                   lastSyncTime = new Date().toLocaleTimeString('tr-TR');
                   renderAll();
-                  showToast('Bildirim canlıdan kaldırıldı');
+                  showToast(nextArch ? 'Arşive taşındı (uygulamada gizlendi, geçmişte saklı)' : 'Tekrar yayına alındı');
+                  return;
                 } catch (e) {
-                  showToast('Kaldırılamadı: ' + (e && e.code ? e.code : 'hata'));
+                  showToast('Güncellenemedi: ' + (e && e.code ? e.code : 'hata'));
+                  return;
                 }
-              });
-              actions.appendChild(unpubBtn);
-            }
+              }
+              renderAll();
+              showToast(nextArch ? 'Arşive taşındı' : 'Tekrar aktif edildi');
+            });
+            actions.appendChild(archBtn);
 
             actions.appendChild(upBtn);
             actions.appendChild(downBtn);
@@ -1474,6 +1577,30 @@
         updatePreview();
       });
 
+      document.getElementById('previewModeNotif').addEventListener('click', () => {
+        previewMode = 'notif';
+        setSegActive(document.getElementById('previewModeNotif'), document.getElementById('previewModeWn'), 'tr', 'bg-white/15');
+        updatePreview();
+      });
+      document.getElementById('previewModeWn').addEventListener('click', () => {
+        previewMode = 'wn';
+        setSegActive(document.getElementById('previewModeNotif'), document.getElementById('previewModeWn'), 'en', 'bg-white/15');
+        updatePreview();
+      });
+      document.getElementById('autoDateBtn').addEventListener('click', () => {
+        const now = new Date();
+        document.getElementById('notifDate').value = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('notifDateEn').value = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        saveState();
+        updatePreview();
+      });
+      document.querySelectorAll('.vc-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('advUpTo');
+          if (inp) { inp.value = btn.dataset.vc || ''; saveState(); document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2); }
+        });
+      });
+
       document.getElementById('previewDevTv').addEventListener('click', () => {
         previewDevice = 'tv';
         setSegActive(document.getElementById('previewDevTv'), document.getElementById('previewDevMob'), 'tr', 'bg-white/15');
@@ -1543,8 +1670,8 @@
         showToast(state.enabled ? 'Yayın aktif edildi' : 'Yayın duraklatıldı');
       });
 
-      ['notifTitle', 'notifBody', 'notifDate', 'notifTitleEn', 'notifBodyEn', 'notifDateEn'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updatePreview);
+      ['notifTitle', 'notifBody', 'notifDate', 'notifTitleEn', 'notifBodyEn', 'notifDateEn', 'notifLink', 'notifStart', 'notifEnd'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => { saveState(); updatePreview(); });
       });
 
       document.getElementById('notifSearch').addEventListener('input', renderAll);
@@ -1594,7 +1721,7 @@
           state.notifications = state.notifications.map(n => n.id === editingId ? { ...n, ...payload } : n);
           if (!silentIfEmpty) showToast('Bildirim güncellendi');
         } else {
-          state.notifications.unshift({ id: 'notif_' + Date.now().toString(36), ...payload });
+          state.notifications.unshift({ id: 'notif_' + Date.now().toString(36), archived: false, createdAt: Date.now(), ...payload });
           if (!silentIfEmpty) showToast('Bildirim eklendi');
         }
         resetForm();
@@ -1915,6 +2042,7 @@
       try {
         const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         if (rawSaved && rawSaved.extra) applyFormExtra(rawSaved.extra);
+        if (rawSaved && rawSaved.formDraft) applyFormDraft(rawSaved.formDraft);
       } catch (_) {}
       document.getElementById('notifDate').value = 'Bugün';
       document.getElementById('notifDateEn').value = 'Today';
