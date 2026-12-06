@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>İHS Player - TV'ye Bağlan</title>
+<title>IHS Player — connect to your TV</title>
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -36,8 +36,8 @@ body{background:#0a0a0f;font-family:-apple-system,system-ui,sans-serif;color:#ff
 <body>
 <div class="card">
   <div class="logo">iHS <span class="r">Player</span></div>
-  <div class="sub">TV'nize liste ekleyin</div>
-  <div class="code-badge" id="codeBadge">Kod: —</div>
+  <div class="sub">Add a playlist to your TV</div>
+  <div class="code-badge" id="codeBadge">Code: —</div>
 
   <div id="form">
     <div class="tabs">
@@ -50,27 +50,27 @@ body{background:#0a0a0f;font-family:-apple-system,system-ui,sans-serif;color:#ff
     <div id="m3uFields">
       <div class="field">
         <label>M3U URL</label>
-        <input type="url" id="m3uUrl" placeholder="http://ornek.com/playlist.m3u" autocomplete="off">
+        <input type="url" id="m3uUrl" placeholder="http://example.com/playlist.m3u" autocomplete="off">
       </div>
       <div class="field">
-        <label>Liste Adı (opsiyonel)</label>
-        <input type="text" id="m3uName" placeholder="Evim" autocomplete="off">
+        <label>Playlist name (optional)</label>
+        <input type="text" id="m3uName" placeholder="Home" autocomplete="off">
       </div>
     </div>
 
     <!-- Xtream -->
     <div id="xtreamFields" class="hidden">
       <div class="field">
-        <label>Sunucu URL</label>
-        <input type="url" id="xtServer" placeholder="http://sunucu.com:8080" autocomplete="off">
+        <label>Server URL</label>
+        <input type="url" id="xtServer" placeholder="http://server.com:8080" autocomplete="off">
       </div>
       <div class="field">
-        <label>Kullanıcı Adı</label>
-        <input type="text" id="xtUser" placeholder="kullanici" autocomplete="off">
+        <label>Username</label>
+        <input type="text" id="xtUser" placeholder="username" autocomplete="off">
       </div>
       <div class="field">
-        <label>Şifre</label>
-        <input type="text" id="xtPass" placeholder="şifre" autocomplete="off">
+        <label>Password</label>
+        <input type="text" id="xtPass" placeholder="password" autocomplete="off">
       </div>
     </div>
 
@@ -81,22 +81,22 @@ body{background:#0a0a0f;font-family:-apple-system,system-ui,sans-serif;color:#ff
         <input type="url" id="macPortal" placeholder="http://portal.com:8080/c/" autocomplete="off">
       </div>
       <div class="field">
-        <label>MAC Adresi</label>
+        <label>MAC address</label>
         <input type="text" id="macAddr" placeholder="00:1A:79:XX:XX:XX" autocomplete="off"
                inputmode="latin" maxlength="17" oninput="formatMac(this)">
       </div>
     </div>
 
-    <button class="btn" id="sendBtn" onclick="submitData()">TV'ye Gönder →</button>
+    <button class="btn" id="sendBtn" onclick="submitData()">Send to TV →</button>
   </div>
 
   <div id="result" class="hidden"></div>
 
-  <div class="note">Bilgileriniz yalnızca TV'nize güvenli şekilde iletilir ve hemen silinir.</div>
+  <div class="note">Your details are sent securely to your TV only, and deleted straight afterwards.</div>
 </div>
 
 <script>
-// ⚠️ BURAYA KENDİ FIREBASE CONFIG'İNİ YAPIŞTIR (google-services.json'daki bilgiler)
+// Firebase web yapilandirmasi (google-services.json ile ayni proje).
 const firebaseConfig = {
   apiKey: "AIzaSyARiszynU-DRTF6f2x8zq3p26dQKT0ew-o",
   authDomain: "ihsplayer.firebaseapp.com",
@@ -111,7 +111,7 @@ const db = firebase.firestore();
 // URL'den kodu al
 const params = new URLSearchParams(window.location.search);
 const code = params.get('code') || '';
-document.getElementById('codeBadge').textContent = code ? 'Kod: ' + code : 'Kod bulunamadı';
+document.getElementById('codeBadge').textContent = code ? 'Code: ' + code : 'No code found';
 
 let currentTab = 'm3u';
 function switchTab(t) {
@@ -143,27 +143,27 @@ function showResult(html, cls) {
 }
 
 async function submitData() {
-  if (!code) { alert('Geçersiz kod. QR kodu tekrar okutun.'); return; }
+  if (!code) { alert('Invalid code. Scan the QR code again.'); return; }
   const btn = document.getElementById('sendBtn');
   btn.disabled = true;
-  btn.textContent = 'Gönderiliyor...';
+  btn.textContent = 'Sending…';
 
   let data;
   if (currentTab === 'm3u') {
     const url = document.getElementById('m3uUrl').value.trim();
-    if (!url) { alert('M3U URL girin'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
+    if (!url) { alert('Enter the M3U URL'); btn.disabled = false; btn.textContent = 'Send to TV →'; return; }
     data = {
       status: 'submitted', type: 'm3u',
       url: url,
-      name: document.getElementById('m3uName').value.trim() || 'Yeni Liste',
+      name: document.getElementById('m3uName').value.trim() || 'New playlist',
       username: '', password: '',
       submittedAt: Date.now()
     };
   } else if (currentTab === 'mac') {
     const portal = document.getElementById('macPortal').value.trim();
     const hex = macHex(document.getElementById('macAddr').value);
-    if (!portal) { alert('Portal URL girin'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
-    if (hex.length !== 12) { alert('MAC adresi 12 karakter olmalı. Örnek: 00:1A:79:12:34:56'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
+    if (!portal) { alert('Enter the portal URL'); btn.disabled = false; btn.textContent = 'Send to TV →'; return; }
+    if (hex.length !== 12) { alert('A MAC address must be 12 characters. Example: 00:1A:79:12:34:56'); btn.disabled = false; btn.textContent = 'Send to TV →'; return; }
     data = {
       status: 'submitted', type: 'stalker',
       url: portal,
@@ -176,22 +176,22 @@ async function submitData() {
     const server = document.getElementById('xtServer').value.trim();
     const user = document.getElementById('xtUser').value.trim();
     const pass = document.getElementById('xtPass').value.trim();
-    if (!server || !user || !pass) { alert('Tüm alanları doldurun'); btn.disabled = false; btn.textContent = 'TV\'ye Gönder →'; return; }
+    if (!server || !user || !pass) { alert('Fill in every field'); btn.disabled = false; btn.textContent = 'Send to TV →'; return; }
     data = {
       status: 'submitted', type: 'xtream',
       url: server, username: user, password: pass,
-      name: 'Xtream Hesabı',
+      name: 'Xtream account',
       submittedAt: Date.now()
     };
   }
 
   try {
     await db.collection('pairing').doc(code).set(data, { merge: true });
-    showResult('<div style="font-size:48px;margin-bottom:10px">✅</div>Gönderildi!<br><span style="font-size:12px;color:rgba(255,255,255,0.5)">TV\'nizde liste ekleniyor...</span>', 'ok');
+    showResult('<div style="font-size:48px;margin-bottom:10px">✅</div>Sent.<br><span style="font-size:12px;color:rgba(255,255,255,0.5)">The playlist is being added on your TV…</span>', 'ok');
   } catch (e) {
-    showResult('❌ Hata oluştu.<br><span style="font-size:12px">' + e.message + '</span>', 'err');
+    showResult('❌ Something went wrong.<br><span style="font-size:12px">' + e.message + '</span>', 'err');
     btn.disabled = false;
-    btn.textContent = 'TV\'ye Gönder →';
+    btn.textContent = 'Send to TV →';
     document.getElementById('form').classList.remove('hidden');
     document.getElementById('result').classList.add('hidden');
   }
