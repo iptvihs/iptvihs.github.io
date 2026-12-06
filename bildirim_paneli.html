@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>İHS Admin · Tam Bildirim &amp; Yayın Yönetim Paneli</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    // İHS tema: soğuk zinc grileri sıcak taş tonlarına çevrilir, böylece
+    // panelde yazılı yüzlerce text-zinc-* / border-zinc-* sınıfı tek yerden
+    // markaya uyar. Sınıf isimleri değişmediği için hiçbir işlev bozulmaz.
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            zinc: {
+              50: '#FAF8F4', 100: '#F2EFE8', 200: '#E2DCD0', 300: '#C8C0B1',
+              400: '#A49B8C', 500: '#8C8374', 600: '#6B6456', 700: '#4A443A',
+              800: '#2C2822', 900: '#1C1A16', 950: '#14130F'
+            },
+            ihs: {
+              altin: '#D8B46A', altinAcik: '#E6C98A', altinKoyu: '#B8944A',
+              murekkep: '#14130F', yuzey: '#1C1A16', cizgi: '#302B23'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -13,6 +36,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     .hidden { display: none !important; }
+    /* Tailwind CDN'e bağımlı olmayan güvenlik: uzun UID'ler telefonda
+       yatay kaydırma açmasın. İstatistik listelerindeki satırlar. */
+    .ihs-row { display: flex; flex-wrap: wrap; align-items: center;
+               justify-content: space-between; column-gap: 8px; min-width: 0; }
+    .ihs-row > .ihs-uid { min-width: 0; flex: 1 1 140px;
+                          overflow-wrap: anywhere; word-break: break-all; }
+    .ihs-row > .ihs-val { flex: 0 0 auto; }
+    #giftOut pre, #supportResultBox pre { overflow-x: auto; white-space: pre; max-width: 100%; }
 
     /* ── Telefonda kullanım güvenliği ──────────────────────────────────
        Bu kurallar Tailwind'den BAĞIMSIZDIR. CDN yüklenmezse ya da bir
@@ -105,6 +136,76 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+<style id="ihs-tema">
+  /* ═══════════════ İHS panel teması ═══════════════
+     Sınıfları değiştirmek yerine üzerine yazıyor: işlevlere dokunulmuyor.
+       · Netflix kırmızısı → İHS altını (yazı rengi de koyuya çevrilir)
+       · 10-11px mikro yazılar telefonda okunabilir boyuta çıkar
+       · Dokunma alanları en az 44px
+       · Soğuk siyah → sıcak mürekkep zemin, tek kenarlık tonu
+     Tailwind CDN'den sonra çalışması için !important kullanılıyor. */
+
+  html, body { background: #14130F !important; }
+  body { color: #F2EFE8 !important; -webkit-text-size-adjust: 100%; }
+
+  /* Altın vurgu: markaya uymayan kırmızının yerine */
+  [class*="bg-[#e50914]"] {
+    background: linear-gradient(180deg, #E0BE78 0%, #D8B46A 100%) !important;
+    color: #1A1712 !important;
+    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -8px rgba(216,180,106,.55) !important;
+  }
+  [class*="bg-[#e50914]"]:hover { background: #E6C98A !important; }
+  [class*="bg-[#e50914]"]:disabled { background: #3A342A !important; color: #8C8374 !important; box-shadow: none !important; }
+  [class*="text-[#e50914]"] { color: #D8B46A !important; }
+  [class*="border-[#e50914]"] { border-color: #D8B46A !important; }
+
+  /* Okunabilir tipografi: telefonda 10px kabul edilemez */
+  .text-\[9px\]  { font-size: 11px !important; }
+  .text-\[10px\] { font-size: 12px !important; letter-spacing: .2px; }
+  .text-\[11px\] { font-size: 12.5px !important; }
+  .text-xs        { font-size: 13.5px !important; line-height: 1.45 !important; }
+  .text-sm        { font-size: 14.5px !important; }
+  .text-base      { font-size: 16.5px !important; }
+
+  /* Yüzeyler: kart üstüne kart yerine tek net katman */
+  [class*="bg-white/[0.02"], [class*="bg-white/[0.025"], [class*="bg-white/[0.03"] {
+    background: #1C1A16 !important;
+  }
+  [class*="bg-white/[0.04"], [class*="bg-white/[0.05"], [class*="bg-white/[0.06"] {
+    background: #232019 !important;
+  }
+  [class*="border-white/5"], [class*="border-white/10"], [class*="border-white/[0.0"] {
+    border-color: #302B23 !important;
+  }
+  [class*="hover:border-white/2"]:hover, [class*="hover:border-white/3"]:hover {
+    border-color: #4A4234 !important;
+  }
+
+  /* Dokunma alanları */
+  button, select, input[type="text"], input[type="url"], input[type="number"],
+  input[type="date"], textarea, .admin-tab { min-height: 44px; }
+  button.ihs-mini, .ihs-row button { min-height: 32px; }
+  input, select, textarea { font-size: 15px !important; }
+
+  /* Sekme çubuğu: telefonda kaydırılabilir, sıkışmaz */
+  nav.flex { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  nav.flex::-webkit-scrollbar { display: none; }
+  .admin-tab { white-space: nowrap; }
+
+  /* Başlıklar biraz daha otoriter */
+  h1 { letter-spacing: -0.4px; }
+  h2 { letter-spacing: -0.2px; }
+
+  .input-dark:focus { outline: 2px solid #D8B46A !important; outline-offset: 1px; border-color: #D8B46A !important; }
+
+  /* Uzun UID'ler telefonda yatay kaydırma açmasın */
+  .ihs-row { display: flex; flex-wrap: wrap; align-items: center;
+             justify-content: space-between; column-gap: 8px; min-width: 0; }
+  .ihs-row > .ihs-uid { min-width: 0; flex: 1 1 140px;
+                        overflow-wrap: anywhere; word-break: break-all; }
+  .ihs-row > .ihs-val { flex: 0 0 auto; }
+  #giftOut pre, #supportResultBox pre { overflow-x: auto; white-space: pre; max-width: 100%; }
+</style>
 </head>
 <body class="antialiased selection:bg-red-600/30 selection:text-white">
   <header class="sticky top-0 z-30 border-b border-white/5 bg-[#0b0c10]/90 backdrop-blur-md">
@@ -2366,6 +2467,223 @@
       }
       document.getElementById('loadUsersBtn')?.addEventListener('click', () => loadUsersList(false));
 
+      // ══════════════ İSTATİSTİK ══════════════
+      // Veri kaynağı: uygulamanın gerçekten yazdığı alt koleksiyonlar.
+      //   users/{uid}/devices/*        → name, model, manufacturer, lastSeen
+      //   users/{uid}/premium/state    → active, plan, expiresAt
+      //   users/{uid}/settings/app     → appLanguage, theme
+      // users/{uid} belgesi hiç yazılmadığı için collectionGroup şart.
+      function kpiKart(etiket, deger, alt) {
+        return '<div class="rounded-xl border border-white/5 bg-white/[0.025] p-3">' +
+          '<div class="text-[10px] uppercase tracking-wider text-zinc-500">' + escHtml(etiket) + '</div>' +
+          '<div class="mt-1 text-xl font-bold text-white">' + escHtml(String(deger)) + '</div>' +
+          (alt ? '<div class="mt-0.5 text-[10px] text-zinc-500">' + escHtml(alt) + '</div>' : '') +
+          '</div>';
+      }
+
+      function cubukListe(baslik, satirlar, toplam) {
+        if (!satirlar.length) return '';
+        let h = '<div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5">' +
+          '<div class="mb-2 text-xs font-semibold text-white">' + escHtml(baslik) + '</div>';
+        satirlar.forEach(s => {
+          const yuzde = toplam > 0 ? Math.round((s.adet / toplam) * 100) : 0;
+          h += '<div class="mb-2">' +
+            '<div class="flex items-center justify-between gap-2 text-[11px]">' +
+              '<span class="truncate text-zinc-300">' + escHtml(s.ad) + '</span>' +
+              '<span class="shrink-0 font-mono text-zinc-500">' + s.adet + ' · %' + yuzde + '</span>' +
+            '</div>' +
+            '<div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5">' +
+              '<div class="h-full rounded-full bg-[#e50914]" style="width:' + yuzde + '%"></div>' +
+            '</div>' +
+          '</div>';
+        });
+        return h + '</div>';
+      }
+
+      async function hesaplaIstatistik(silent) {
+        if (!fsDb || !firebase.auth().currentUser) return;
+        const btn = document.getElementById('statsLoadBtn');
+        const kpiEl = document.getElementById('statsKpi');
+        const bodyEl = document.getElementById('statsBody');
+        const bosEl = document.getElementById('statsEmpty');
+        if (btn) btn.disabled = true;
+        try {
+          const [devSnap, premSnap, setSnap] = await Promise.all([
+            fsDb.collectionGroup('devices').limit(2000).get(),
+            fsDb.collectionGroup('premium').limit(2000).get().catch(() => null),
+            fsDb.collectionGroup('settings').limit(2000).get().catch(() => null)
+          ]);
+
+          const simdi = Date.now();
+          const GUN = 86400000;
+          const kullanici = {};
+          devSnap.docs.forEach(d => {
+            const uid = d.ref.parent.parent && d.ref.parent.parent.id;
+            if (!uid) return;
+            const v = d.data() || {};
+            if (!kullanici[uid]) kullanici[uid] = { cihaz: 0, son: 0, modeller: [] };
+            kullanici[uid].cihaz++;
+            const g = tsMillis(v.lastSeen || v.createdAt || v.createdAtClient);
+            if (g > kullanici[uid].son) kullanici[uid].son = g;
+            const m = (v.model || v.name || '').trim();
+            if (m) kullanici[uid].modeller.push(m);
+          });
+
+          const uidler = Object.keys(kullanici);
+          const toplamCihaz = uidler.reduce((t, u) => t + kullanici[u].cihaz, 0);
+          const aktif7 = uidler.filter(u => kullanici[u].son > simdi - 7 * GUN).length;
+          const aktif30 = uidler.filter(u => kullanici[u].son > simdi - 30 * GUN).length;
+          const limitAsan = uidler.filter(u => kullanici[u].cihaz > 5);
+
+          // Premium
+          let premAktif = 0;
+          const planSay = {};
+          const bitiyor = [];
+          if (premSnap) {
+            premSnap.docs.forEach(d => {
+              if (d.id !== 'state') return;
+              const uid = d.ref.parent.parent && d.ref.parent.parent.id;
+              const v = d.data() || {};
+              if (!v.active) return;
+              premAktif++;
+              const p = (v.plan || 'bilinmiyor').toString();
+              planSay[p] = (planSay[p] || 0) + 1;
+              const bitis = typeof v.expiresAt === 'number'
+                ? (v.expiresAt < 1e12 ? v.expiresAt * 1000 : v.expiresAt) : 0;
+              if (bitis > simdi && bitis < simdi + 7 * GUN) bitiyor.push({ uid: uid, bitis: bitis });
+            });
+          }
+
+          // Dil ve tema
+          const dilSay = {};
+          const temaSay = {};
+          let ayarli = 0;
+          if (setSnap) {
+            setSnap.docs.forEach(d => {
+              if (d.id !== 'app') return;
+              const v = d.data() || {};
+              ayarli++;
+              const dil = (v.appLanguage || 'tr').toString().toLowerCase();
+              dilSay[dil] = (dilSay[dil] || 0) + 1;
+              const t = (v.theme || 'bilinmiyor').toString();
+              temaSay[t] = (temaSay[t] || 0) + 1;
+            });
+          }
+
+          const sirala = (obj) => Object.keys(obj)
+            .map(k => ({ ad: k, adet: obj[k] }))
+            .sort((a, b) => b.adet - a.adet);
+
+          const modelSay = {};
+          uidler.forEach(u => kullanici[u].modeller.forEach(m => { modelSay[m] = (modelSay[m] || 0) + 1; }));
+
+          if (bosEl) bosEl.classList.add('hidden');
+          if (kpiEl) {
+            kpiEl.innerHTML =
+              kpiKart('Kullanıcı', uidler.length, 'cihaz kaydı olan') +
+              kpiKart('Aktif (7 gün)', aktif7, uidler.length ? ('%' + Math.round(aktif7 / uidler.length * 100)) : '') +
+              kpiKart('Aktif (30 gün)', aktif30, '') +
+              kpiKart('Premium', premAktif, 'Play aboneliği');
+          }
+
+          let h = '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">' +
+            kpiKart('Toplam cihaz', toplamCihaz, uidler.length ? ('kişi başı ' + (toplamCihaz / uidler.length).toFixed(1)) : '') +
+            kpiKart('Ayarı buluta yüklenen', ayarli, 'dil/tema verisi var') +
+          '</div>';
+
+          h += cubukListe('Uygulama dili', sirala(dilSay), ayarli);
+          h += cubukListe('En çok kullanılan cihazlar', sirala(modelSay).slice(0, 8), toplamCihaz);
+          h += cubukListe('Tema', sirala(temaSay).slice(0, 8), ayarli);
+          if (Object.keys(planSay).length) h += cubukListe('Premium planı', sirala(planSay), premAktif);
+
+          if (bitiyor.length) {
+            bitiyor.sort((a, b) => a.bitis - b.bitis);
+            h += '<div class="rounded-xl border border-amber-400/25 bg-amber-400/[0.05] p-3.5">' +
+              '<div class="mb-2 text-xs font-semibold text-amber-200">7 gün içinde bitecek premium (' + bitiyor.length + ')</div>' +
+              bitiyor.slice(0, 20).map(b =>
+                '<div class="ihs-row border-b border-white/5 py-1 text-[10px] last:border-0">' +
+                '<span class="ihs-uid font-mono text-zinc-400">' + escHtml(b.uid || '?') + '</span>' +
+                '<span class="ihs-val text-zinc-500">' + new Date(b.bitis).toLocaleDateString('tr-TR') + '</span>' +
+                '</div>').join('') +
+            '</div>';
+          }
+
+          if (limitAsan.length) {
+            h += '<div class="rounded-xl border border-rose-400/25 bg-rose-400/[0.05] p-3.5">' +
+              '<div class="mb-2 text-xs font-semibold text-rose-200">5 cihaz sınırını aşanlar (' + limitAsan.length + ')</div>' +
+              limitAsan.slice(0, 20).map(u =>
+                '<div class="ihs-row border-b border-white/5 py-1 text-[10px] last:border-0">' +
+                '<span class="ihs-uid font-mono text-zinc-400">' + escHtml(u) + '</span>' +
+                '<span class="ihs-val text-zinc-500">' + kullanici[u].cihaz + ' cihaz</span>' +
+                '</div>').join('') +
+              '<div class="mt-2 text-[10px] text-zinc-500">Destek sekmesinden UID ile açıp fazla cihazları silebilirsin.</div>' +
+            '</div>';
+          }
+
+          if (!uidler.length) {
+            h = '<div class="py-4 text-center text-[11px] text-zinc-500">Henüz cihaz kaydı yok.</div>';
+          }
+          if (bodyEl) bodyEl.innerHTML = h;
+        } catch (e) {
+          if (!silent) showToast('İstatistik alınamadı: ' + (e && e.code ? e.code : 'hata'));
+          if (bosEl) {
+            bosEl.classList.remove('hidden');
+            bosEl.textContent = 'Hesaplanamadı. Firestore kurallarında collectionGroup okuma izni (devices/premium/settings) gerekiyor.';
+          }
+        } finally {
+          if (btn) btn.disabled = !firebase.auth().currentUser;
+        }
+      }
+      document.getElementById('statsLoadBtn')?.addEventListener('click', () => hesaplaIstatistik(false));
+
+      // ── Hediye Premium komut üreteci ──
+      document.getElementById('giftGenBtn')?.addEventListener('click', () => {
+        const uid = (document.getElementById('giftUid')?.value || '').trim();
+        const sec = document.getElementById('giftDays')?.value || '30';
+        const out = document.getElementById('giftOut');
+        if (!out) return;
+        if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) {
+          out.classList.remove('hidden');
+          out.innerHTML = '<div class="rounded-xl border border-rose-400/25 bg-rose-400/[0.06] p-3 text-[11px] text-rose-200">Geçerli bir UID gir (28 karakter civarı, harf ve rakam).</div>';
+          return;
+        }
+        let bitis, aciklama;
+        if (sec === 'kaldir') { bitis = null; aciklama = 'Hediye premium kaldırılır.'; }
+        else if (sec === 'suresiz') { bitis = '0'; aciklama = 'Süresiz hediye premium verilir.'; }
+        else {
+          bitis = String(Math.floor(Date.now() / 1000) + parseInt(sec, 10) * 86400);
+          aciklama = parseInt(sec, 10) + ' gün hediye premium verilir (bitiş: ' +
+            new Date(parseInt(bitis, 10) * 1000).toLocaleDateString('tr-TR') + ').';
+        }
+        const iddia = bitis === null
+          ? "del(.ihs_gift_ad_free, .ihs_gift_until, .ihs_pro, .ihs_pro_until)"
+          : "(. + {ihs_gift_ad_free:true, ihs_gift_until:" + bitis + "}) | del(.ihs_pro, .ihs_pro_until)";
+        const komut =
+          'UID=' + uid + '\n' +
+          'T=$(gcloud auth print-access-token)\n' +
+          'K=$(curl -s -X POST "https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:lookup" \\\n' +
+          '  -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\\n' +
+          '  -d "{\\"localId\\":[\\"$UID\\"]}" | jq -c \'.users[0]\')\n' +
+          'YENI=$(echo "$K" | jq -r \'.customAttributes // "{}"\' | jq -c \'' + iddia + '\')\n' +
+          'curl -s -X POST "https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:update" \\\n' +
+          '  -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\\n' +
+          '  -d "$(jq -nc --arg u "$UID" --arg c "$YENI" \'{localId:$u, customAttributes:$c}\')" | jq .';
+        out.classList.remove('hidden');
+        out.innerHTML =
+          '<div class="rounded-xl border border-white/10 bg-black/30 p-3">' +
+            '<div class="text-[11px] font-semibold text-zinc-200">' + escHtml(aciklama) + '</div>' +
+            '<pre class="mt-2 overflow-auto rounded-lg bg-black/50 p-2.5 text-[10px] leading-relaxed text-zinc-300">' + escHtml(komut) + '</pre>' +
+            '<div class="mt-2 flex flex-wrap gap-2">' +
+              '<button id="giftCopyBtn" type="button" class="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Kopyala</button>' +
+              '<a href="https://shell.cloud.google.com/?show=terminal" target="_blank" rel="noopener" class="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Cloud Shell\'i Aç</a>' +
+            '</div>' +
+            '<div class="mt-2 text-[10px] leading-relaxed text-zinc-500">Kullanıcı uygulamada çıkış-giriş yaptığında ya da claim yenilendiğinde premium açılır. Mevcut diğer claim\'ler korunur.</div>' +
+          '</div>';
+        document.getElementById('giftCopyBtn')?.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(komut); showToast('Komut kopyalandı'); } catch (_) {}
+        });
+      });
+
       function renderUserHeader(userDoc, uid) {
         const box = document.getElementById('supportUserHeaderCard');
         if (!box) return;
@@ -2672,6 +2990,8 @@
           document.getElementById('supportLookupBtn').disabled = !yetkili;
           document.getElementById('loadUsersBtn').disabled = !yetkili;
           document.getElementById('loadConfigBtn').disabled = !yetkili;
+          const statsBtn = document.getElementById('statsLoadBtn');
+          if (statsBtn) statsBtn.disabled = !yetkili;
           document.getElementById('saveConfigBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('restoreBtn')?.classList.toggle('hidden', !yetkili);
