@@ -13,6 +13,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     .hidden { display: none !important; }
+
+    /* ── Telefonda kullanım güvenliği ──────────────────────────────────
+       Bu kurallar Tailwind'den BAĞIMSIZDIR. CDN yüklenmezse ya da bir
+       responsive sınıf atlanırsa sayfa yine yatay kaymaz.
+       Panel telefondan yönetilecek; yatay kayma onu kullanılamaz yapar. */
+    pre, code, table { max-width: 100%; }
+    pre { overflow: auto; white-space: pre-wrap; word-break: break-word; }
+    /* Izgara/flex çocukları içeriğiyle genişleyip satırı patlatmasın. */
+    .glass-card, [class*="col-span"], [class*="grid"] > * { min-width: 0; }
+    img, svg, video { max-width: 100%; height: auto; }
+    /* Uzun UID, e-posta ve bağlantılar kutudan taşmasın. */
+    .break-anywhere, [id^="support"] { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      /* Dokunma hedefleri: Apple ve Google ikisi de en az 44px öneriyor. */
+      button, [role="switch"], summary { min-height: 40px; }
+      input, select, textarea { font-size: 15px; } /* iOS 16px altında sayfayı yakınlaştırır */
+    }
+
     :root { color-scheme: dark; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
