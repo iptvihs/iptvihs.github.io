@@ -333,6 +333,9 @@
                 <label for="notifVersionMode" class="text-xs font-medium text-zinc-300">Sürüm Hedefi</label>
                 <span id="versionHintText" class="text-[11px] text-zinc-500">Tüm uygulama sürümlerine görünür</span>
               </div>
+              <div class="rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-2.5 py-2 text-[10px] leading-relaxed text-amber-200">
+                <b>v1.1.8'de etkisiz.</b> Uygulama bildirim belgelerinde sürüm ve tarih alanlarını henüz okumuyor; buraya ne yazarsan yaz bildirim herkese görünür. v1.1.9'dan sonra aktif olacak. Şimdilik sürüm hedefi yalnızca <b>Yenilikler kartında</b> çalışıyor (Gelişmiş bölümü).
+              </div>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <select id="notifVersionMode" class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2">
                   <option value="all">Tüm sürümler (Herkese göster)</option>
@@ -353,6 +356,9 @@
             </div>
 
             <!-- Zamanlama & Bağlantı -->
+            <div class="mb-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-2.5 py-2 text-[10px] leading-relaxed text-amber-200">
+              Başlangıç/Bitiş tarihleri de v1.1.8'de <b>okunmuyor</b>: bildirim yayınlandığı an görünür. İleri tarihli bildirim için şimdilik kaydı <b>kapalı</b> bırak, günü gelince aç.
+            </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label for="notifStart" class="mb-1.5 block text-xs font-medium text-zinc-400">Başlangıç <span class="text-zinc-600">(ops.)</span></label>
@@ -697,6 +703,9 @@
           <button id="loadConfigBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
             Firestore'dan Çek
           </button>
+        </div>
+        <div class="mb-3 rounded-lg border border-rose-400/25 bg-rose-400/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-rose-200">
+          <b>Uyarı: bu sekme şu an hiçbir şeyi değiştirmiyor.</b> Uygulama kodunda <code>meta/appConfig</code> okuyan tek bir satır yok — kaydettiğin değerler Firestore'da durur ama uygulamaya ulaşmaz. Zorunlu güncelleme ve uzaktan destek linki v1.1.9'da bağlanacak. O zamana kadar değerleri buraya hazır yazıp bırakabilirsin.
         </div>
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
@@ -2224,23 +2233,67 @@
         if (!fsDb || !firebase.auth().currentUser) return;
         if (btn) btn.disabled = true;
         try {
-          const snap = await fsDb.collection('users').limit(50).get();
-          const users = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()))
-            .sort((a, b) => tsMillis(b.lastSignInAt || b.updatedAt) - tsMillis(a.lastSignInAt || a.updatedAt));
+          // NEDEN collectionGroup: uygulama `users/{uid}` belgesine HİÇBİR alan
+          // yazmıyor, yalnızca alt koleksiyonlara yazıyor (devices, premium,
+          // playlists...). Firestore ise var olmayan üst belgeleri koleksiyon
+          // sorgusunda DÖNDÜRMEZ. Bu yüzden collection('users').get() her zaman
+          // boş gelir. Cihaz kayıtlarını tarayıp UID'leri oradan çıkarıyoruz:
+          // uygulamada değişiklik gerekmez.
+          const [devSnap, premSnap] = await Promise.all([
+            fsDb.collectionGroup('devices').limit(500).get(),
+            fsDb.collectionGroup('premium').limit(500).get().catch(() => null)
+          ]);
+
+          const premiumMap = {};
+          if (premSnap) {
+            premSnap.docs.forEach(d => {
+              const uid = d.ref.parent.parent && d.ref.parent.parent.id;
+              if (uid) premiumMap[uid] = d.data() || {};
+            });
+          }
+
+          const harita = {};
+          devSnap.docs.forEach(d => {
+            const uid = d.ref.parent.parent && d.ref.parent.parent.id;
+            if (!uid) return;
+            const v = d.data() || {};
+            if (!harita[uid]) harita[uid] = { uid: uid, cihazlar: 0, sonGoruldu: 0, model: '' };
+            harita[uid].cihazlar++;
+            const gorulme = tsMillis(v.lastSeen || v.createdAt || v.createdAtClient);
+            if (gorulme > harita[uid].sonGoruldu) {
+              harita[uid].sonGoruldu = gorulme;
+              harita[uid].model = v.name || v.model || '';
+            }
+          });
+
+          const users = Object.keys(harita).map(uid => {
+            const p = premiumMap[uid];
+            return Object.assign({}, harita[uid], {
+              premium: !!(p && p.active),
+              plan: (p && p.plan) || ''
+            });
+          }).sort((a, b) => b.sonGoruldu - a.sonGoruldu);
+
           if (cntEl) cntEl.textContent = '(' + users.length + ')';
           if (!listEl) return;
           listEl.innerHTML = '';
           if (users.length === 0) {
-            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Henüz users dizininde kullanıcı belgesi yok (mevcut v1.1.8 kullanıcılarını üstten UID ile sorgulayabilirsin).</div>';
+            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Henüz cihaz kaydı yok. Kullanıcı giriş yapıp premium cihaz kaydı oluşturduğunda burada görünür.</div>';
             return;
           }
           users.forEach(u => {
             const row = document.createElement('button');
             row.type = 'button';
             row.className = 'flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-left transition hover:border-white/20 hover:bg-white/[0.05]';
+            const etiket = u.model ? escHtml(u.model) : ('UID: ' + escHtml(u.uid.slice(0, 10)) + '…');
+            const rozet = u.premium
+              ? '<span class="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">PREMIUM' + (u.plan ? ' · ' + escHtml(u.plan) : '') + '</span>'
+              : '';
             row.innerHTML = '<div class="min-w-0 flex-1">' +
-              '<div class="truncate font-semibold text-white">' + escHtml(u.email || u.displayName || u.uid) + '</div>' +
-              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + (u.lastSignInAt ? (' · Son giriş: ' + fmtTs(u.lastSignInAt)) : '') + '</div>' +
+              '<div class="flex items-center gap-1.5"><span class="truncate font-semibold text-white">' + etiket + '</span>' + rozet + '</div>' +
+              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + '</div>' +
+              '<div class="truncate text-[10px] text-zinc-500">' + u.cihazlar + ' cihaz' +
+                (u.sonGoruldu ? ' · son: ' + new Date(u.sonGoruldu).toLocaleString('tr-TR') : '') + '</div>' +
               '</div><span class="text-[10px] font-semibold text-zinc-400">İncele &rarr;</span>';
             row.addEventListener('click', () => {
               document.getElementById('supportUidInp').value = u.uid;
@@ -2286,16 +2339,31 @@
           let userDocData = null;
 
           if (rawQuery.includes('@')) {
-            let qSnap = await fsDb.collection('users').where('email', '==', rawQuery.toLowerCase()).limit(1).get();
-            if (qSnap.empty && rawQuery !== rawQuery.toLowerCase()) {
-              qSnap = await fsDb.collection('users').where('email', '==', rawQuery).limit(1).get();
+            // E-posta yalnızca Firebase Authentication'da tutulur; Firestore'da
+            // hiçbir yerde yazılı değil (uygulama users/{uid} belgesine alan
+            // yazmıyor). İstemci tarafından Auth sorgulanamaz. Bu yüzden
+            // e-posta → UID çevirisi Cloud Shell'den yapılır.
+            const komut = "gcloud config set project ihsplayer >/dev/null && curl -s -X POST " +
+              "'https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:lookup' " +
+              "-H \"Authorization: Bearer $(gcloud auth print-access-token)\" " +
+              "-H 'Content-Type: application/json' " +
+              "-d '{\"email\":[\"" + rawQuery + "\"]}' | jq -r '.users[0].localId'";
+            const box = document.getElementById('supportResultBox');
+            if (box) {
+              box.classList.remove('hidden');
+              box.innerHTML = '<div class="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3">' +
+                '<div class="text-[11px] font-bold text-amber-200">E-posta ile arama Firestore\'dan yapılamaz</div>' +
+                '<div class="mt-1 text-[11px] leading-relaxed text-zinc-300">E-posta adresleri Firebase Authentication\'da durur, Firestore\'da kayıtlı değil. UID\'yi almak için aşağıdaki komutu <b>Cloud Shell</b>\'de çalıştır, dönen UID\'yi yukarıya yapıştır.</div>' +
+                '<pre class="mt-2 overflow-auto rounded-lg bg-black/40 p-2 text-[10px] text-zinc-300">' + escHtml(komut) + '</pre>' +
+                '<button id="copyLookupCmdBtn" type="button" class="mt-2 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Komutu Kopyala</button>' +
+                '<div class="mt-2 text-[10px] text-zinc-500">Alternatif: alttaki “Kullanıcıları Listele” ile cihaz kayıtlarından UID bulabilirsin.</div>' +
+              '</div>';
+              document.getElementById('copyLookupCmdBtn')?.addEventListener('click', async () => {
+                try { await navigator.clipboard.writeText(komut); showToast('Komut kopyalandı'); } catch (_) {}
+              });
             }
-            if (qSnap.empty) {
-              showToast("Bu Gmail users dizininde bulunamadı (v1.1.8 için UID gir)");
-              return;
-            }
-            uid = qSnap.docs[0].id;
-            userDocData = qSnap.docs[0].data() || {};
+            showToast('E-posta için Cloud Shell komutu hazırlandı');
+            return;
           } else {
             const uSnap = await fsDb.collection('users').doc(uid).get();
             if (uSnap.exists) userDocData = uSnap.data() || {};
