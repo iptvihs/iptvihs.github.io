@@ -182,6 +182,9 @@
       <button type="button" data-tab="config" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
         Uzaktan Ayarlar (meta/appConfig)
       </button>
+      <button type="button" data-tab="ecosystem" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
+        Canlı Radar · Tema · Oylama · Hatalar
+      </button>
     </nav>
 
     <div id="tabPanelNotifs" class="space-y-5">
@@ -676,6 +679,127 @@
         </button>
       </div>
 </div>
+
+    <!-- Sekme 4: Canlı Radar, Tema Mağazası, Özellik Oylaması & Hata Radarı -->
+    <div id="tabPanelEcosystem" class="hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+        <!-- 1. Canlı Maç / Etkinlik Radarı -->
+        <div class="glass-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Canlı Maç / Etkinlik Radarı</h2>
+              <p class="text-[11px] text-zinc-500">Ana ekranda şerit gösterir; tıklanınca kullanıcının kendi listesinden kanalı açar</p>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-zinc-300">
+              <input id="radarEnabledChk" type="checkbox" checked class="accent-[#e50914]" /> Aktif
+            </label>
+          </div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input id="radarTitleInp" type="text" placeholder="Etkinlik (ör: Galatasaray - Fenerbahçe)" class="input-dark rounded-xl px-3 py-2 text-xs" />
+            <input id="radarSubInp" type="text" placeholder="Alt bilgi (ör: 20:00 · Süper Lig)" class="input-dark rounded-xl px-3 py-2 text-xs" />
+            <input id="radarKeywordsInp" type="text" placeholder="Kanal anahtar kelimeleri (beIN Sports 1, TRT 1)" class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2" />
+            <input id="radarBadgeInp" type="text" value="CANLI" placeholder="Rozet (CANLI)" class="input-dark rounded-xl px-3 py-2 text-xs" />
+            <button id="addRadarBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">+ Radara Ekle</button>
+          </div>
+          <div id="radarList" class="space-y-1.5 text-xs"></div>
+          <button id="saveRadarBtn" type="button" disabled class="w-full rounded-xl bg-[#e50914] px-4 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-40">
+            Canlı Radarı Yayınla (meta/liveRadar)
+          </button>
+        </div>
+
+        <!-- 2. Canlı Tema Mağazası -->
+        <div class="glass-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Canlı Tema Mağazası</h2>
+              <p class="text-[11px] text-zinc-500">Güncellemesiz yeni renk temaları yayınla</p>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-zinc-300">
+              <input id="themesEnabledChk" type="checkbox" checked class="accent-[#e50914]" /> Aktif
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <input id="themeNameInp" type="text" placeholder="Tema adı (ör: Maç Gecesi)" class="input-dark col-span-2 sm:col-span-1 rounded-xl px-3 py-2 text-xs" />
+            <label class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d0f15] px-2.5 py-1.5 text-[11px] text-zinc-400">
+              <span>Zemin</span>
+              <input id="themeBgInp" type="color" value="#09131E" class="h-6 w-8 cursor-pointer bg-transparent" />
+            </label>
+            <label class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d0f15] px-2.5 py-1.5 text-[11px] text-zinc-400">
+              <span>Vurgu</span>
+              <input id="themeAccentInp" type="color" value="#00E5FF" class="h-6 w-8 cursor-pointer bg-transparent" />
+            </label>
+            <select id="themeShimmerSel" class="input-dark rounded-xl px-3 py-2 text-xs col-span-1">
+              <option value="sweep">Sweep</option>
+              <option value="glow">Glow</option>
+              <option value="wave">Wave</option>
+              <option value="pulse">Pulse</option>
+              <option value="comet">Comet</option>
+              <option value="scanner">Scanner</option>
+            </select>
+            <button id="addThemeBtn" type="button" class="col-span-1 sm:col-span-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">+ Tema Ekle</button>
+          </div>
+          <div id="remoteThemesList" class="space-y-1.5 text-xs"></div>
+          <button id="saveThemesBtn" type="button" disabled class="w-full rounded-xl bg-[#e50914] px-4 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-40">
+            Temaları Yayınla (meta/remoteThemes)
+          </button>
+        </div>
+
+        <!-- 3. Özellik Oylaması -->
+        <div class="glass-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Özellik Oylaması (Roadmap)</h2>
+              <p class="text-[11px] text-zinc-500">Kullanıcılar uygulamada oy verir, sonuçlar anlık toplanır</p>
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-zinc-300">
+              <input id="pollEnabledChk" type="checkbox" checked class="accent-[#e50914]" /> Aktif
+            </label>
+          </div>
+          <input id="pollTitleInp" type="text" value="Sonraki Güncellemede Ne Gelsin?" placeholder="Anket başlığı" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          <div class="flex gap-2">
+            <input id="pollOptInp" type="text" placeholder="Seçenek ekle (ör: Çoklu Ekran)" class="input-dark flex-1 rounded-xl px-3 py-2 text-xs" />
+            <button id="addPollOptBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">Ekle</button>
+          </div>
+          <div id="pollOptionsList" class="space-y-1.5 text-xs"></div>
+          <div class="flex flex-wrap gap-2">
+            <button id="savePollBtn" type="button" disabled class="flex-1 rounded-xl bg-[#e50914] px-3 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-40">
+              Anketi Yayınla
+            </button>
+            <button id="loadVotesBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
+              Oyları Çek
+            </button>
+            <button id="clearVotesBtn" type="button" disabled class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20 disabled:opacity-40">
+              Oyları Sıfırla
+            </button>
+          </div>
+          <div id="pollResultsBox" class="text-[11px] text-zinc-400"></div>
+        </div>
+
+        <!-- 4. Cihaz & Codec Hata Radarı -->
+        <div class="glass-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Cihaz &amp; Codec Hata Radarı</h2>
+              <p class="text-[11px] text-zinc-500">Hangi cihaz/codec hata veriyor anında gör</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="loadErrorsBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
+                Hataları Çek
+              </button>
+              <button id="clearErrorsBtn" type="button" disabled class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-300 hover:bg-red-500/20 disabled:opacity-40">
+                Temizle
+              </button>
+            </div>
+          </div>
+          <div id="errorSummaryBox" class="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs"></div>
+          <div id="errorFeedList" class="max-h-60 overflow-y-auto space-y-1.5 text-xs">
+            <div class="py-4 text-center text-[11px] text-zinc-500">Son oynatıcı hatalarını görmek için "Hataları Çek"e bas.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </main>
 
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-xl border border-white/15 bg-[#191c26] px-4 py-2.5 text-xs font-semibold text-white shadow-2xl"></div>
@@ -2082,6 +2206,10 @@
           document.getElementById('tabPanelNotifs')?.classList.toggle('hidden', tab !== 'notifs');
           document.getElementById('tabPanelSupport')?.classList.toggle('hidden', tab !== 'support');
           document.getElementById('tabPanelConfig')?.classList.toggle('hidden', tab !== 'config');
+          document.getElementById('tabPanelEcosystem')?.classList.toggle('hidden', tab !== 'ecosystem');
+          if (tab === 'ecosystem' && fsDb && firebase.auth().currentUser) {
+            loadEcosystemData(true);
+          }
           if (tab === 'config' && fsDb && firebase.auth().currentUser) {
             loadAppConfig(true);
           }
@@ -2475,6 +2603,9 @@
           document.getElementById('loadUsersBtn').disabled = !yetkili;
           document.getElementById('loadConfigBtn').disabled = !yetkili;
           document.getElementById('saveConfigBtn').disabled = !yetkili;
+          ['saveRadarBtn','saveThemesBtn','savePollBtn','loadVotesBtn','clearVotesBtn','loadErrorsBtn','clearErrorsBtn'].forEach(id => {
+            const b = document.getElementById(id); if (b) b.disabled = !yetkili;
+          });
           pullBtn.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
@@ -2673,6 +2804,280 @@
       updateTargetPills();
       updatePlatformPills();
       updateVersionUi();
+
+      // ── Sekme 4: Canlı Radar, Tema Mağazası, Özellik Oylaması & Hata Radarı ──
+      let ecoRadarItems = [];
+      let ecoThemes = [];
+      let ecoPollOpts = [
+        { id: 'opt_multiview', label: 'Çoklu Ekran (Multi-View)', label_en: 'Multi-View' },
+        { id: 'opt_autosub', label: 'Otomatik Altyazı İndirme', label_en: 'Auto Subtitle Download' },
+        { id: 'opt_pip', label: 'Gelişmiş Mini Oynatıcı (PiP)', label_en: 'Enhanced PiP' }
+      ];
+
+      function renderRadarList() {
+        const el = document.getElementById('radarList');
+        if (!el) return;
+        el.innerHTML = '';
+        if (!ecoRadarItems.length) {
+          el.innerHTML = '<div class="py-2 text-center text-[11px] text-zinc-500">Henüz canlı etkinlik yok.</div>';
+          return;
+        }
+        ecoRadarItems.forEach((ev, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2';
+          row.innerHTML = '<div class="min-w-0 flex-1"><div class="font-semibold text-white">' + escHtml(ev.title) + ' <span class="ml-1 rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] text-red-300">' + escHtml(ev.badge || 'CANLI') + '</span></div>' +
+            '<div class="truncate text-[10px] text-zinc-400">' + escHtml(ev.subtitle || '') + ' · Anahtar: ' + escHtml((ev.keywords || []).join(', ')) + '</div></div>';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'rounded border border-red-500/30 px-2 py-0.5 text-[10px] text-red-300 hover:bg-red-500/20';
+          rm.textContent = 'Sil';
+          rm.onclick = () => { ecoRadarItems.splice(idx, 1); renderRadarList(); };
+          row.appendChild(rm);
+          el.appendChild(row);
+        });
+      }
+
+      function renderRemoteThemesList() {
+        const el = document.getElementById('remoteThemesList');
+        if (!el) return;
+        el.innerHTML = '';
+        if (!ecoThemes.length) {
+          el.innerHTML = '<div class="py-2 text-center text-[11px] text-zinc-500">Henüz uzaktan tema yok.</div>';
+          return;
+        }
+        ecoThemes.forEach((th, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2';
+          row.innerHTML = '<div class="flex items-center gap-2">' +
+            '<span class="inline-block h-4 w-4 rounded-full border border-white/25" style="background:' + escHtml(th.bgColor) + '"></span>' +
+            '<span class="inline-block h-4 w-4 rounded-full border border-white/25" style="background:' + escHtml(th.accentColor) + '"></span>' +
+            '<span class="font-semibold text-white">' + escHtml(th.displayName) + '</span>' +
+            '<span class="text-[10px] text-zinc-400">(' + escHtml(th.shimmerStyle) + ')</span></div>';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'rounded border border-red-500/30 px-2 py-0.5 text-[10px] text-red-300 hover:bg-red-500/20';
+          rm.textContent = 'Sil';
+          rm.onclick = () => { ecoThemes.splice(idx, 1); renderRemoteThemesList(); };
+          row.appendChild(rm);
+          el.appendChild(row);
+        });
+      }
+
+      function renderPollOptions() {
+        const el = document.getElementById('pollOptionsList');
+        if (!el) return;
+        el.innerHTML = '';
+        ecoPollOpts.forEach((opt, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-1.5';
+          row.innerHTML = '<span class="text-white">' + escHtml(opt.label) + '</span>';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'text-[10px] text-red-300 hover:text-red-200';
+          rm.textContent = 'Sil';
+          rm.onclick = () => { ecoPollOpts.splice(idx, 1); renderPollOptions(); };
+          row.appendChild(rm);
+          el.appendChild(row);
+        });
+      }
+
+      document.getElementById('addRadarBtn')?.addEventListener('click', () => {
+        const title = (document.getElementById('radarTitleInp')?.value || '').trim();
+        const sub = (document.getElementById('radarSubInp')?.value || '').trim();
+        const kws = (document.getElementById('radarKeywordsInp')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+        const badge = (document.getElementById('radarBadgeInp')?.value || 'CANLI').trim();
+        if (!title || !kws.length) { showToast('Etkinlik adı ve en az 1 kanal anahtar kelimesi gir'); return; }
+        ecoRadarItems.push({ id: 'rad_' + Date.now().toString(36), enabled: true, title, title_en: title, subtitle: sub, subtitle_en: sub, keywords: kws, badge, badge_en: badge, target: 'all', start: '', end: '' });
+        document.getElementById('radarTitleInp').value = '';
+        document.getElementById('radarSubInp').value = '';
+        document.getElementById('radarKeywordsInp').value = '';
+        renderRadarList();
+      });
+
+      document.getElementById('saveRadarBtn')?.addEventListener('click', async () => {
+        if (!fsDb) return;
+        try {
+          await fsDb.collection('meta').doc('liveRadar').set({
+            enabled: Boolean(document.getElementById('radarEnabledChk')?.checked),
+            items: ecoRadarItems,
+            updatedAt: Math.floor(Date.now() / 1000)
+          });
+          showToast('Canlı Radar yayınlandı');
+        } catch (e) { showToast('Kaydedilemedi: ' + (e.code || 'hata')); }
+      });
+
+      document.getElementById('addThemeBtn')?.addEventListener('click', () => {
+        const name = (document.getElementById('themeNameInp')?.value || '').trim();
+        const bg = document.getElementById('themeBgInp')?.value || '#09131E';
+        const acc = document.getElementById('themeAccentInp')?.value || '#00E5FF';
+        const shm = document.getElementById('themeShimmerSel')?.value || 'sweep';
+        if (!name) { showToast('Tema adı gir'); return; }
+        ecoThemes.push({ id: 'remote_' + Date.now().toString(36), enabled: true, displayName: name, displayName_en: name, bgColor: bg, accentColor: acc, focusColor: 'white', focusAnimColor: acc, shimmerStyle: shm });
+        document.getElementById('themeNameInp').value = '';
+        renderRemoteThemesList();
+      });
+
+      document.getElementById('saveThemesBtn')?.addEventListener('click', async () => {
+        if (!fsDb) return;
+        try {
+          await fsDb.collection('meta').doc('remoteThemes').set({
+            enabled: Boolean(document.getElementById('themesEnabledChk')?.checked),
+            themes: ecoThemes,
+            updatedAt: Math.floor(Date.now() / 1000)
+          });
+          showToast('Canlı temalar yayınlandı');
+        } catch (e) { showToast('Kaydedilemedi: ' + (e.code || 'hata')); }
+      });
+
+      document.getElementById('addPollOptBtn')?.addEventListener('click', () => {
+        const lbl = (document.getElementById('pollOptInp')?.value || '').trim();
+        if (!lbl) return;
+        ecoPollOpts.push({ id: 'opt_' + Date.now().toString(36), label: lbl, label_en: lbl });
+        document.getElementById('pollOptInp').value = '';
+        renderPollOptions();
+      });
+
+      document.getElementById('savePollBtn')?.addEventListener('click', async () => {
+        if (!fsDb) return;
+        try {
+          await fsDb.collection('meta').doc('featurePoll').set({
+            enabled: Boolean(document.getElementById('pollEnabledChk')?.checked),
+            title: (document.getElementById('pollTitleInp')?.value || '').trim(),
+            title_en: '',
+            options: ecoPollOpts,
+            updatedAt: Math.floor(Date.now() / 1000)
+          });
+          showToast('Özellik oylaması yayınlandı');
+        } catch (e) { showToast('Kaydedilemedi: ' + (e.code || 'hata')); }
+      });
+
+      async function loadPollVotes() {
+        if (!fsDb) return;
+        const box = document.getElementById('pollResultsBox');
+        try {
+          const snap = await fsDb.collection('featureVotes').get();
+          const counts = {};
+          snap.docs.forEach(d => {
+            const oid = (d.data() || {}).optionId;
+            if (oid) counts[oid] = (counts[oid] || 0) + 1;
+          });
+          const total = snap.size;
+          if (!box) return;
+          if (!total) { box.textContent = 'Henüz oy kullanılmamış.'; return; }
+          box.innerHTML = '<div class="mb-1.5 font-semibold text-white">Toplam Oy: ' + total + '</div>' +
+            ecoPollOpts.map(o => {
+              const c = counts[o.id] || 0;
+              const pct = Math.round((c / total) * 100);
+              return '<div class="mb-1">' + escHtml(o.label) + ': <b class="text-white">' + c + '</b> (%' + pct + ')</div>';
+            }).join('');
+        } catch (e) { showToast('Oylar çekilemedi: ' + (e.code || 'hata')); }
+      }
+      document.getElementById('loadVotesBtn')?.addEventListener('click', loadPollVotes);
+      document.getElementById('clearVotesBtn')?.addEventListener('click', async () => {
+        if (!fsDb || !confirm('Tüm oyları sıfırlamak istiyor musun?')) return;
+        const snap = await fsDb.collection('featureVotes').get();
+        const batch = fsDb.batch();
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        showToast('Oylar sıfırlandı');
+        loadPollVotes();
+      });
+
+      async function loadPlaybackErrors() {
+        if (!fsDb) return;
+        const sumBox = document.getElementById('errorSummaryBox');
+        const feedEl = document.getElementById('errorFeedList');
+        try {
+          const snap = await fsDb.collection('playbackErrors').limit(100).get();
+          const rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          const devCounts = {};
+          const codeCounts = {};
+          rows.forEach(r => {
+            const dm = [r.manufacturer, r.model].filter(Boolean).join(' ') || 'Bilinmiyor';
+            devCounts[dm] = (devCounts[dm] || 0) + 1;
+            const ec = r.errorName || String(r.errorCode || '?');
+            codeCounts[ec] = (codeCounts[ec] || 0) + 1;
+          });
+          const topDevs = Object.entries(devCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+          const topCodes = Object.entries(codeCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+          if (sumBox) {
+            sumBox.innerHTML = '<div class="rounded-lg border border-white/10 bg-white/[0.02] p-2.5"><div class="text-[10px] uppercase text-zinc-500">En Çok Hata Veren Cihazlar</div>' +
+              (topDevs.length ? topDevs.map(([k, v]) => '<div class="mt-0.5 text-zinc-300">' + escHtml(k) + ': <b class="text-white">' + v + '</b></div>').join('') : '<div class="text-zinc-500">Kayıt yok</div>') +
+              '</div><div class="rounded-lg border border-white/10 bg-white/[0.02] p-2.5"><div class="text-[10px] uppercase text-zinc-500">En Sık Hata Kodları</div>' +
+              (topCodes.length ? topCodes.map(([k, v]) => '<div class="mt-0.5 text-zinc-300">' + escHtml(k) + ': <b class="text-white">' + v + '</b></div>').join('') : '<div class="text-zinc-500">Kayıt yok</div>') + '</div>';
+          }
+          if (feedEl) {
+            feedEl.innerHTML = '';
+            if (!rows.length) {
+              feedEl.innerHTML = '<div class="py-3 text-center text-[11px] text-zinc-500">Henüz oynatıcı hatası bildirilmemiş.</div>';
+              return;
+            }
+            rows.forEach(r => {
+              const card = document.createElement('div');
+              card.className = 'flex items-start justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2';
+              card.innerHTML = '<div class="min-w-0 flex-1"><div class="font-semibold text-white">' + escHtml(r.manufacturer + ' ' + r.model) +
+                ' <span class="text-[10px] text-zinc-400">(' + (r.isTv ? 'TV' : 'Mobil') + ' · SDK ' + escHtml(r.androidSdk) + ' · v' + escHtml(r.appVersion) + ')</span></div>' +
+                '<div class="text-[11px] text-red-300">' + escHtml(r.errorName || r.errorCode) + '</div>' +
+                (r.detail ? '<div class="truncate text-[10px] text-zinc-400">' + escHtml(r.detail) + '</div>' : '') +
+                '<div class="text-[10px] text-zinc-500">' + fmtTs(r.createdAt) + '</div></div>';
+              const rm = document.createElement('button');
+              rm.type = 'button';
+              rm.className = 'rounded border border-red-500/30 px-2 py-0.5 text-[10px] text-red-300 hover:bg-red-500/20';
+              rm.textContent = 'Sil';
+              rm.onclick = async () => { await fsDb.collection('playbackErrors').doc(r.id).delete(); loadPlaybackErrors(); };
+              card.appendChild(rm);
+              feedEl.appendChild(card);
+            });
+          }
+        } catch (e) { showToast('Hatalar çekilemedi: ' + (e.code || 'hata')); }
+      }
+      document.getElementById('loadErrorsBtn')?.addEventListener('click', loadPlaybackErrors);
+      document.getElementById('clearErrorsBtn')?.addEventListener('click', async () => {
+        if (!fsDb || !confirm('Tüm hata kayıtlarını silmek istiyor musun?')) return;
+        const snap = await fsDb.collection('playbackErrors').get();
+        const batch = fsDb.batch();
+        snap.docs.forEach(d => batch.delete(d.ref));
+        await batch.commit();
+        showToast('Hata kayıtları temizlendi');
+        loadPlaybackErrors();
+      });
+
+      async function loadEcosystemData(silent) {
+        if (!fsDb) return;
+        try {
+          const [rDoc, tDoc, pDoc] = await Promise.all([
+            fsDb.collection('meta').doc('liveRadar').get(),
+            fsDb.collection('meta').doc('remoteThemes').get(),
+            fsDb.collection('meta').doc('featurePoll').get()
+          ]);
+          if (rDoc.exists) {
+            const d = rDoc.data() || {};
+            document.getElementById('radarEnabledChk').checked = d.enabled !== false;
+            ecoRadarItems = Array.isArray(d.items) ? d.items : [];
+          }
+          if (tDoc.exists) {
+            const d = tDoc.data() || {};
+            document.getElementById('themesEnabledChk').checked = d.enabled !== false;
+            ecoThemes = Array.isArray(d.themes) ? d.themes : [];
+          }
+          if (pDoc.exists) {
+            const d = pDoc.data() || {};
+            document.getElementById('pollEnabledChk').checked = d.enabled !== false;
+            if (d.title) document.getElementById('pollTitleInp').value = d.title;
+            if (Array.isArray(d.options) && d.options.length) ecoPollOpts = d.options;
+          }
+          renderRadarList();
+          renderRemoteThemesList();
+          renderPollOptions();
+        } catch (e) {
+          if (!silent) showToast('Veriler çekilemedi');
+        }
+      }
+      renderRadarList();
+      renderRemoteThemesList();
+      renderPollOptions();
+
       renderAll();
     })();
   </script>
