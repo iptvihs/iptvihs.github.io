@@ -13,32 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     .hidden { display: none !important; }
-    /* Tailwind CDN'e bağımlı olmayan güvenlik: uzun UID'ler telefonda
-       yatay kaydırma açmasın. İstatistik listelerindeki satırlar. */
-    .ihs-row { display: flex; flex-wrap: wrap; align-items: center;
-               justify-content: space-between; column-gap: 8px; min-width: 0; }
-    .ihs-row > .ihs-uid { min-width: 0; flex: 1 1 140px;
-                          overflow-wrap: anywhere; word-break: break-all; }
-    .ihs-row > .ihs-val { flex: 0 0 auto; }
-    #giftOut pre, #supportResultBox pre { overflow-x: auto; white-space: pre; max-width: 100%; }
-
-    /* ── Telefonda kullanım güvenliği ──────────────────────────────────
-       Bu kurallar Tailwind'den BAĞIMSIZDIR. CDN yüklenmezse ya da bir
-       responsive sınıf atlanırsa sayfa yine yatay kaymaz.
-       Panel telefondan yönetilecek; yatay kayma onu kullanılamaz yapar. */
-    pre, code, table { max-width: 100%; }
-    pre { overflow: auto; white-space: pre-wrap; word-break: break-word; }
-    /* Izgara/flex çocukları içeriğiyle genişleyip satırı patlatmasın. */
-    .glass-card, [class*="col-span"], [class*="grid"] > * { min-width: 0; }
-    img, svg, video { max-width: 100%; height: auto; }
-    /* Uzun UID, e-posta ve bağlantılar kutudan taşmasın. */
-    .break-anywhere, [id^="support"] { overflow-wrap: anywhere; }
-    @media (max-width: 640px) {
-      /* Dokunma hedefleri: Apple ve Google ikisi de en az 44px öneriyor. */
-      button, [role="switch"], summary { min-height: 40px; }
-      input, select, textarea { font-size: 15px; } /* iOS 16px altında sayfayı yakınlaştırır */
-    }
-
     :root { color-scheme: dark; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -128,7 +102,7 @@
             <span class="text-base font-bold tracking-tight text-white">İHS Admin</span>
             <span class="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-400">Pro Panel</span>
           </div>
-          <p class="text-[11px] text-zinc-500">TV &amp; Mobil · TR/EN · Sürüm &amp; Zamanlama Yönetimi</p>
+          <p class="text-[11px] text-zinc-500">TV · Mobil · Windows · TR/EN · Sürüm &amp; Zamanlama Yönetimi</p>
         </div>
       </div>
 
@@ -151,9 +125,6 @@
         </button>
         <button id="downloadJsonBtn" type="button" class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
           İndir
-        </button>
-        <button id="restoreBtn" type="button" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20">
-          Geri Al
         </button>
         <button id="pullBtn" type="button" class="hidden rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.08]">
           Firestore'dan Çek
@@ -207,9 +178,6 @@
       </button>
       <button type="button" data-tab="support" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
         Kullanıcı &amp; Cihaz Desteği
-      </button>
-      <button type="button" data-tab="stats" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
-        İstatistik
       </button>
       <button type="button" data-tab="config" class="admin-tab rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
         Uzaktan Ayarlar (meta/appConfig)
@@ -330,10 +298,11 @@
               </div>
               <div>
                 <span class="mb-1.5 block text-xs font-medium text-zinc-400">Platform</span>
-                <div id="platformSelector" class="grid grid-cols-3 gap-1.5">
-                  <button type="button" data-platform="all" class="platform-pill rounded-xl border px-2 py-2 text-[11px] font-semibold transition">TV + Mobil</button>
+                <div id="platformSelector" class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <button type="button" data-platform="all" class="platform-pill rounded-xl border px-2 py-2 text-[11px] font-semibold transition">Tümü</button>
                   <button type="button" data-platform="tv" class="platform-pill rounded-xl border px-2 py-2 text-[11px] font-semibold transition">Sadece TV</button>
                   <button type="button" data-platform="mobile" class="platform-pill rounded-xl border px-2 py-2 text-[11px] font-semibold transition">Sadece Mobil</button>
+                  <button type="button" data-platform="windows" class="platform-pill rounded-xl border px-2 py-2 text-[11px] font-semibold transition">Sadece Windows</button>
                 </div>
               </div>
             </div>
@@ -343,9 +312,6 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="notifVersionMode" class="text-xs font-medium text-zinc-300">Sürüm Hedefi</label>
                 <span id="versionHintText" class="text-[11px] text-zinc-500">Tüm uygulama sürümlerine görünür</span>
-              </div>
-              <div class="rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-2.5 py-2 text-[10px] leading-relaxed text-amber-200">
-                <b>v1.1.8'de etkisiz.</b> Uygulama bildirim belgelerinde sürüm ve tarih alanlarını henüz okumuyor; buraya ne yazarsan yaz bildirim herkese görünür. v1.1.9'dan sonra aktif olacak. Şimdilik sürüm hedefi yalnızca <b>Yenilikler kartında</b> çalışıyor (Gelişmiş bölümü).
               </div>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <select id="notifVersionMode" class="input-dark rounded-xl px-3 py-2 text-xs sm:col-span-2">
@@ -367,9 +333,6 @@
             </div>
 
             <!-- Zamanlama & Bağlantı -->
-            <div class="mb-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-2.5 py-2 text-[10px] leading-relaxed text-amber-200">
-              Başlangıç/Bitiş tarihleri de v1.1.8'de <b>okunmuyor</b>: bildirim yayınlandığı an görünür. İleri tarihli bildirim için şimdilik kaydı <b>kapalı</b> bırak, günü gelince aç.
-            </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label for="notifStart" class="mb-1.5 block text-xs font-medium text-zinc-400">Başlangıç <span class="text-zinc-600">(ops.)</span></label>
@@ -439,6 +402,7 @@
               <option value="en">Sadece EN</option>
               <option value="tv">Sadece TV</option>
               <option value="mobile">Sadece Mobil</option>
+              <option value="windows">Sadece Windows</option>
             </select>
           </div>
           <div id="notifList" class="space-y-2.5"></div>
@@ -462,6 +426,7 @@
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="previewDevTv" type="button" class="rounded-md bg-white/15 px-2 py-0.5 font-semibold text-white">TV</button>
                 <button id="previewDevMob" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">Mobil</button>
+                <button id="previewDevWin" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">Windows</button>
               </div>
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
                 <button id="previewLangTr" type="button" class="rounded-md bg-[#e50914] px-2 py-0.5 font-semibold text-white">TR</button>
@@ -704,56 +669,6 @@
     </div>
 
     <!-- Sekme 3: Uzaktan Ayarlar (meta/appConfig) -->
-    <!-- ══════════════ İSTATİSTİK ══════════════ -->
-    <div id="tabPanelStats" class="hidden space-y-5">
-      <section class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 sm:p-5">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Kullanıcı İstatistikleri</h2>
-            <p class="text-xs text-zinc-500">Cihaz, premium ve ayar kayıtlarından canlı hesaplanır. Google Analytics gerekmez.</p>
-          </div>
-          <button id="statsLoadBtn" type="button" disabled class="rounded-xl bg-[#e50914] px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-40">
-            Hesapla
-          </button>
-        </div>
-
-        <div id="statsKpi" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
-        <div id="statsBody" class="mt-4 space-y-4"></div>
-        <div id="statsEmpty" class="py-6 text-center text-[11px] text-zinc-500">
-          Hesaplamak için giriş yapıp “Hesapla”ya bas.
-        </div>
-      </section>
-
-      <!-- Hediye Premium komut üreteci -->
-      <section class="rounded-2xl border border-white/5 bg-white/[0.02] p-4 sm:p-5">
-        <h2 class="text-base font-bold text-white">Hediye Premium — Komut Üreteci</h2>
-        <p class="mt-0.5 text-xs leading-relaxed text-zinc-500">
-          Hediye premium, Firebase Auth custom claim'inde tutulur; tarayıcıdan yazılamaz. Buradan komutu üret,
-          <b class="text-zinc-400">Cloud Shell</b>'e yapıştır. Telefondan da çalışır, ücret yok.
-        </p>
-        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div class="sm:col-span-2">
-            <label for="giftUid" class="mb-1.5 block text-xs font-medium text-zinc-400">Kullanıcı UID</label>
-            <input id="giftUid" type="text" placeholder="VbDyE8Ob0TP1JB63ItDbkd8y6nc2" class="input-dark w-full rounded-xl px-3.5 py-2.5 font-mono text-xs" />
-          </div>
-          <div>
-            <label for="giftDays" class="mb-1.5 block text-xs font-medium text-zinc-400">Süre</label>
-            <select id="giftDays" class="input-dark w-full rounded-xl px-3 py-2.5 text-xs">
-              <option value="30">30 gün</option>
-              <option value="90">90 gün</option>
-              <option value="365">1 yıl</option>
-              <option value="suresiz">Süresiz</option>
-              <option value="kaldir">Hediyeyi kaldır</option>
-            </select>
-          </div>
-        </div>
-        <button id="giftGenBtn" type="button" class="mt-3 rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-white/30 hover:text-white">
-          Komutu Üret
-        </button>
-        <div id="giftOut" class="mt-3 hidden"></div>
-      </section>
-    </div>
-
     <div id="tabPanelConfig" class="hidden space-y-5">
       <div class="glass-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -764,9 +679,6 @@
           <button id="loadConfigBtn" type="button" disabled class="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:border-white/25 disabled:opacity-40">
             Firestore'dan Çek
           </button>
-        </div>
-        <div class="mb-3 rounded-lg border border-rose-400/25 bg-rose-400/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-rose-200">
-          <b>Uyarı: bu sekme şu an hiçbir şeyi değiştirmiyor.</b> Uygulama kodunda <code>meta/appConfig</code> okuyan tek bir satır yok — kaydettiğin değerler Firestore'da durur ama uygulamaya ulaşmaz. Zorunlu güncelleme ve uzaktan destek linki v1.1.9'da bağlanacak. O zamana kadar değerleri buraya hazır yazıp bırakabilirsin.
         </div>
         <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
@@ -1171,7 +1083,8 @@
             li.textContent = '• ' + t;
             wnUl.appendChild(li);
           });
-          document.getElementById('previewFooterLeft').textContent = (previewDevice === 'mob' ? 'Mobil · ' : 'TV · ') + (isEn ? 'Login / Popup' : 'Giriş / Popup');
+          const devLbl = previewDevice === 'mob' ? 'Mobil · ' : (previewDevice === 'win' ? 'Windows · ' : 'TV · ');
+          document.getElementById('previewFooterLeft').textContent = devLbl + (isEn ? 'Login / Popup' : 'Giriş / Popup');
           bannerHint.textContent = state.enabled ? 'Durum: Aktif' : 'Durum: Pasif';
           return;
         }
@@ -1187,14 +1100,14 @@
         document.getElementById('previewMeta').textContent = dispDate + ' · ' + (isEn ? 'New' : 'Yeni');
         document.getElementById('previewIconBox').className = 'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ' + meta.iconBg;
         document.getElementById('previewFooterLeft').textContent =
-          (previewDevice === 'mob' ? 'Mobil · ' : 'TV · ') + (isEn ? 'Settings → Notifications' : 'Ayarlar → Bildirimler');
+          (previewDevice === 'mob' ? 'Mobil · ' : (previewDevice === 'win' ? 'Windows · ' : 'TV · ')) + (isEn ? 'Settings → Notifications' : 'Ayarlar → Bildirimler');
 
         const bannerEl = document.getElementById('previewBanner');
         const bannerHint = document.getElementById('previewBannerHint');
         const srcTarget = (src.target || 'all').toLowerCase();
         const srcPlatform = (src.platform || 'all').toLowerCase();
         const targetMismatch = (srcTarget === 'tr' && isEn) || (srcTarget === 'en' && !isEn);
-        const platMismatch = (srcPlatform === 'tv' && previewDevice === 'mob') || (srcPlatform === 'mobile' && previewDevice === 'tv');
+        const platMismatch = (srcPlatform === 'tv' && previewDevice !== 'tv') || (srcPlatform === 'mobile' && previewDevice !== 'mob') || (srcPlatform === 'windows' && previewDevice !== 'win');
 
         if (src.enabled === false) {
           bannerEl.classList.add('opacity-25');
@@ -1210,8 +1123,8 @@
           bannerEl.classList.add('opacity-25');
           document.getElementById('previewBannerText').textContent = srcPlatform === 'tv'
             ? 'Yalnızca Android TV cihazlarda görünür'
-            : 'Yalnızca Mobil cihazlarda görünür';
-          bannerHint.textContent = srcPlatform === 'tv' ? 'Platform: Sadece TV' : 'Platform: Sadece Mobil';
+            : (srcPlatform === 'windows' ? 'Yalnızca Windows PC cihazlarda görünür' : 'Yalnızca Mobil cihazlarda görünür');
+          bannerHint.textContent = srcPlatform === 'tv' ? 'Platform: Sadece TV' : (srcPlatform === 'windows' ? 'Platform: Sadece Windows' : 'Platform: Sadece Mobil');
         } else if (src.important) {
           bannerEl.classList.remove('opacity-25');
           document.getElementById('previewBannerText').textContent = (isEn ? 'New notification · ' : 'Yeni bildirim · ') + dispTitle;
@@ -1361,6 +1274,7 @@
             if (flt === 'en' && item.target !== 'en') return false;
             if (flt === 'tv' && item.platform !== 'tv') return false;
             if (flt === 'mobile' && item.platform !== 'mobile') return false;
+            if (flt === 'windows' && item.platform !== 'windows') return false;
             return true;
           });
 
@@ -1404,19 +1318,11 @@
             topLine.appendChild(badgeEl);
             topLine.appendChild(syncEl);
 
-            if (item.title_en && item.body_en) {
+            if (item.title_en || item.body_en) {
               const enBadge = document.createElement('span');
               enBadge.className = 'rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300';
               enBadge.textContent = 'TR+EN';
               topLine.appendChild(enBadge);
-            } else if (!item.archived) {
-              // Uygulama EN alanı boşsa Türkçeye düşüyor: İngilizce kullanan
-              // kullanıcı Türkçe metin görür. Bunu listede göstermek şart.
-              const enYok = document.createElement('span');
-              enYok.className = 'rounded-md bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300';
-              enYok.textContent = (!item.title_en && !item.body_en) ? 'EN YOK' : 'EN EKSİK';
-              enYok.title = 'İngilizce alan boş; yabancı kullanıcılar Türkçe metni görür';
-              topLine.appendChild(enYok);
             }
             if (item.target === 'tr') {
               const tEl = document.createElement('span');
@@ -1438,6 +1344,11 @@
               const pEl = document.createElement('span');
               pEl.className = 'rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300';
               pEl.textContent = 'Mobil';
+              topLine.appendChild(pEl);
+            } else if (item.platform === 'windows') {
+              const pEl = document.createElement('span');
+              pEl.className = 'rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-300';
+              pEl.textContent = 'Windows';
               topLine.appendChild(pEl);
             }
             const verBadgeTxt = formatVersionBadge(item.version_mode, item.version_target);
@@ -1910,16 +1821,21 @@
         });
       });
 
-      document.getElementById('previewDevTv').addEventListener('click', () => {
-        previewDevice = 'tv';
-        setSegActive(document.getElementById('previewDevTv'), document.getElementById('previewDevMob'), 'tr', 'bg-white/15');
+      function setPreviewDev(dev) {
+        previewDevice = dev;
+        const map = { tv: 'previewDevTv', mob: 'previewDevMob', win: 'previewDevWin' };
+        Object.entries(map).forEach(([k, id]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.className = k === dev
+            ? 'rounded-md bg-white/15 px-2 py-0.5 font-semibold text-white'
+            : 'rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white';
+        });
         updatePreview();
-      });
-      document.getElementById('previewDevMob').addEventListener('click', () => {
-        previewDevice = 'mob';
-        setSegActive(document.getElementById('previewDevTv'), document.getElementById('previewDevMob'), 'en', 'bg-white/15');
-        updatePreview();
-      });
+      }
+      document.getElementById('previewDevTv').addEventListener('click', () => setPreviewDev('tv'));
+      document.getElementById('previewDevMob').addEventListener('click', () => setPreviewDev('mob'));
+      document.getElementById('previewDevWin')?.addEventListener('click', () => setPreviewDev('win'));
 
       document.querySelectorAll('.type-pill').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2232,13 +2148,9 @@
           });
           document.getElementById('tabPanelNotifs')?.classList.toggle('hidden', tab !== 'notifs');
           document.getElementById('tabPanelSupport')?.classList.toggle('hidden', tab !== 'support');
-          document.getElementById('tabPanelStats')?.classList.toggle('hidden', tab !== 'stats');
           document.getElementById('tabPanelConfig')?.classList.toggle('hidden', tab !== 'config');
           if (tab === 'config' && fsDb && firebase.auth().currentUser) {
             loadAppConfig(true);
-          }
-          if (tab === 'stats' && fsDb && firebase.auth().currentUser) {
-            hesaplaIstatistik(true);
           }
           if (tab === 'support' && fsDb && firebase.auth().currentUser) {
             loadUsersList(true);
@@ -2306,67 +2218,23 @@
         if (!fsDb || !firebase.auth().currentUser) return;
         if (btn) btn.disabled = true;
         try {
-          // NEDEN collectionGroup: uygulama `users/{uid}` belgesine HİÇBİR alan
-          // yazmıyor, yalnızca alt koleksiyonlara yazıyor (devices, premium,
-          // playlists...). Firestore ise var olmayan üst belgeleri koleksiyon
-          // sorgusunda DÖNDÜRMEZ. Bu yüzden collection('users').get() her zaman
-          // boş gelir. Cihaz kayıtlarını tarayıp UID'leri oradan çıkarıyoruz:
-          // uygulamada değişiklik gerekmez.
-          const [devSnap, premSnap] = await Promise.all([
-            fsDb.collectionGroup('devices').limit(500).get(),
-            fsDb.collectionGroup('premium').limit(500).get().catch(() => null)
-          ]);
-
-          const premiumMap = {};
-          if (premSnap) {
-            premSnap.docs.forEach(d => {
-              const uid = d.ref.parent.parent && d.ref.parent.parent.id;
-              if (uid) premiumMap[uid] = d.data() || {};
-            });
-          }
-
-          const harita = {};
-          devSnap.docs.forEach(d => {
-            const uid = d.ref.parent.parent && d.ref.parent.parent.id;
-            if (!uid) return;
-            const v = d.data() || {};
-            if (!harita[uid]) harita[uid] = { uid: uid, cihazlar: 0, sonGoruldu: 0, model: '' };
-            harita[uid].cihazlar++;
-            const gorulme = tsMillis(v.lastSeen || v.createdAt || v.createdAtClient);
-            if (gorulme > harita[uid].sonGoruldu) {
-              harita[uid].sonGoruldu = gorulme;
-              harita[uid].model = v.name || v.model || '';
-            }
-          });
-
-          const users = Object.keys(harita).map(uid => {
-            const p = premiumMap[uid];
-            return Object.assign({}, harita[uid], {
-              premium: !!(p && p.active),
-              plan: (p && p.plan) || ''
-            });
-          }).sort((a, b) => b.sonGoruldu - a.sonGoruldu);
-
+          const snap = await fsDb.collection('users').limit(50).get();
+          const users = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()))
+            .sort((a, b) => tsMillis(b.lastSignInAt || b.updatedAt) - tsMillis(a.lastSignInAt || a.updatedAt));
           if (cntEl) cntEl.textContent = '(' + users.length + ')';
           if (!listEl) return;
           listEl.innerHTML = '';
           if (users.length === 0) {
-            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Henüz cihaz kaydı yok. Kullanıcı giriş yapıp premium cihaz kaydı oluşturduğunda burada görünür.</div>';
+            listEl.innerHTML = '<div class="py-2 text-[11px] text-zinc-500">Henüz users dizininde kullanıcı belgesi yok (mevcut v1.1.8 kullanıcılarını üstten UID ile sorgulayabilirsin).</div>';
             return;
           }
           users.forEach(u => {
             const row = document.createElement('button');
             row.type = 'button';
             row.className = 'flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.025] px-3 py-2 text-left transition hover:border-white/20 hover:bg-white/[0.05]';
-            const etiket = u.model ? escHtml(u.model) : ('UID: ' + escHtml(u.uid.slice(0, 10)) + '…');
-            const rozet = u.premium
-              ? '<span class="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">PREMIUM' + (u.plan ? ' · ' + escHtml(u.plan) : '') + '</span>'
-              : '';
             row.innerHTML = '<div class="min-w-0 flex-1">' +
-              '<div class="flex items-center gap-1.5"><span class="truncate font-semibold text-white">' + etiket + '</span>' + rozet + '</div>' +
-              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + '</div>' +
-              '<div class="truncate text-[10px] text-zinc-500">' + u.cihazlar + ' cihaz' +
-                (u.sonGoruldu ? ' · son: ' + new Date(u.sonGoruldu).toLocaleString('tr-TR') : '') + '</div>' +
+              '<div class="truncate font-semibold text-white">' + escHtml(u.email || u.displayName || u.uid) + '</div>' +
+              '<div class="truncate font-mono text-[10px] text-zinc-500">' + escHtml(u.uid) + (u.lastSignInAt ? (' · Son giriş: ' + fmtTs(u.lastSignInAt)) : '') + '</div>' +
               '</div><span class="text-[10px] font-semibold text-zinc-400">İncele &rarr;</span>';
             row.addEventListener('click', () => {
               document.getElementById('supportUidInp').value = u.uid;
@@ -2381,223 +2249,6 @@
         }
       }
       document.getElementById('loadUsersBtn')?.addEventListener('click', () => loadUsersList(false));
-
-      // ══════════════ İSTATİSTİK ══════════════
-      // Veri kaynağı: uygulamanın gerçekten yazdığı alt koleksiyonlar.
-      //   users/{uid}/devices/*        → name, model, manufacturer, lastSeen
-      //   users/{uid}/premium/state    → active, plan, expiresAt
-      //   users/{uid}/settings/app     → appLanguage, theme
-      // users/{uid} belgesi hiç yazılmadığı için collectionGroup şart.
-      function kpiKart(etiket, deger, alt) {
-        return '<div class="rounded-xl border border-white/5 bg-white/[0.025] p-3">' +
-          '<div class="text-[10px] uppercase tracking-wider text-zinc-500">' + escHtml(etiket) + '</div>' +
-          '<div class="mt-1 text-xl font-bold text-white">' + escHtml(String(deger)) + '</div>' +
-          (alt ? '<div class="mt-0.5 text-[10px] text-zinc-500">' + escHtml(alt) + '</div>' : '') +
-          '</div>';
-      }
-
-      function cubukListe(baslik, satirlar, toplam) {
-        if (!satirlar.length) return '';
-        let h = '<div class="rounded-xl border border-white/5 bg-white/[0.02] p-3.5">' +
-          '<div class="mb-2 text-xs font-semibold text-white">' + escHtml(baslik) + '</div>';
-        satirlar.forEach(s => {
-          const yuzde = toplam > 0 ? Math.round((s.adet / toplam) * 100) : 0;
-          h += '<div class="mb-2">' +
-            '<div class="flex items-center justify-between gap-2 text-[11px]">' +
-              '<span class="truncate text-zinc-300">' + escHtml(s.ad) + '</span>' +
-              '<span class="shrink-0 font-mono text-zinc-500">' + s.adet + ' · %' + yuzde + '</span>' +
-            '</div>' +
-            '<div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5">' +
-              '<div class="h-full rounded-full bg-[#e50914]" style="width:' + yuzde + '%"></div>' +
-            '</div>' +
-          '</div>';
-        });
-        return h + '</div>';
-      }
-
-      async function hesaplaIstatistik(silent) {
-        if (!fsDb || !firebase.auth().currentUser) return;
-        const btn = document.getElementById('statsLoadBtn');
-        const kpiEl = document.getElementById('statsKpi');
-        const bodyEl = document.getElementById('statsBody');
-        const bosEl = document.getElementById('statsEmpty');
-        if (btn) btn.disabled = true;
-        try {
-          const [devSnap, premSnap, setSnap] = await Promise.all([
-            fsDb.collectionGroup('devices').limit(2000).get(),
-            fsDb.collectionGroup('premium').limit(2000).get().catch(() => null),
-            fsDb.collectionGroup('settings').limit(2000).get().catch(() => null)
-          ]);
-
-          const simdi = Date.now();
-          const GUN = 86400000;
-          const kullanici = {};
-          devSnap.docs.forEach(d => {
-            const uid = d.ref.parent.parent && d.ref.parent.parent.id;
-            if (!uid) return;
-            const v = d.data() || {};
-            if (!kullanici[uid]) kullanici[uid] = { cihaz: 0, son: 0, modeller: [] };
-            kullanici[uid].cihaz++;
-            const g = tsMillis(v.lastSeen || v.createdAt || v.createdAtClient);
-            if (g > kullanici[uid].son) kullanici[uid].son = g;
-            const m = (v.model || v.name || '').trim();
-            if (m) kullanici[uid].modeller.push(m);
-          });
-
-          const uidler = Object.keys(kullanici);
-          const toplamCihaz = uidler.reduce((t, u) => t + kullanici[u].cihaz, 0);
-          const aktif7 = uidler.filter(u => kullanici[u].son > simdi - 7 * GUN).length;
-          const aktif30 = uidler.filter(u => kullanici[u].son > simdi - 30 * GUN).length;
-          const limitAsan = uidler.filter(u => kullanici[u].cihaz > 5);
-
-          // Premium
-          let premAktif = 0;
-          const planSay = {};
-          const bitiyor = [];
-          if (premSnap) {
-            premSnap.docs.forEach(d => {
-              if (d.id !== 'state') return;
-              const uid = d.ref.parent.parent && d.ref.parent.parent.id;
-              const v = d.data() || {};
-              if (!v.active) return;
-              premAktif++;
-              const p = (v.plan || 'bilinmiyor').toString();
-              planSay[p] = (planSay[p] || 0) + 1;
-              const bitis = typeof v.expiresAt === 'number'
-                ? (v.expiresAt < 1e12 ? v.expiresAt * 1000 : v.expiresAt) : 0;
-              if (bitis > simdi && bitis < simdi + 7 * GUN) bitiyor.push({ uid: uid, bitis: bitis });
-            });
-          }
-
-          // Dil ve tema
-          const dilSay = {};
-          const temaSay = {};
-          let ayarli = 0;
-          if (setSnap) {
-            setSnap.docs.forEach(d => {
-              if (d.id !== 'app') return;
-              const v = d.data() || {};
-              ayarli++;
-              const dil = (v.appLanguage || 'tr').toString().toLowerCase();
-              dilSay[dil] = (dilSay[dil] || 0) + 1;
-              const t = (v.theme || 'bilinmiyor').toString();
-              temaSay[t] = (temaSay[t] || 0) + 1;
-            });
-          }
-
-          const sirala = (obj) => Object.keys(obj)
-            .map(k => ({ ad: k, adet: obj[k] }))
-            .sort((a, b) => b.adet - a.adet);
-
-          const modelSay = {};
-          uidler.forEach(u => kullanici[u].modeller.forEach(m => { modelSay[m] = (modelSay[m] || 0) + 1; }));
-
-          if (bosEl) bosEl.classList.add('hidden');
-          if (kpiEl) {
-            kpiEl.innerHTML =
-              kpiKart('Kullanıcı', uidler.length, 'cihaz kaydı olan') +
-              kpiKart('Aktif (7 gün)', aktif7, uidler.length ? ('%' + Math.round(aktif7 / uidler.length * 100)) : '') +
-              kpiKart('Aktif (30 gün)', aktif30, '') +
-              kpiKart('Premium', premAktif, 'Play aboneliği');
-          }
-
-          let h = '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">' +
-            kpiKart('Toplam cihaz', toplamCihaz, uidler.length ? ('kişi başı ' + (toplamCihaz / uidler.length).toFixed(1)) : '') +
-            kpiKart('Ayarı buluta yüklenen', ayarli, 'dil/tema verisi var') +
-          '</div>';
-
-          h += cubukListe('Uygulama dili', sirala(dilSay), ayarli);
-          h += cubukListe('En çok kullanılan cihazlar', sirala(modelSay).slice(0, 8), toplamCihaz);
-          h += cubukListe('Tema', sirala(temaSay).slice(0, 8), ayarli);
-          if (Object.keys(planSay).length) h += cubukListe('Premium planı', sirala(planSay), premAktif);
-
-          if (bitiyor.length) {
-            bitiyor.sort((a, b) => a.bitis - b.bitis);
-            h += '<div class="rounded-xl border border-amber-400/25 bg-amber-400/[0.05] p-3.5">' +
-              '<div class="mb-2 text-xs font-semibold text-amber-200">7 gün içinde bitecek premium (' + bitiyor.length + ')</div>' +
-              bitiyor.slice(0, 20).map(b =>
-                '<div class="ihs-row border-b border-white/5 py-1 text-[10px] last:border-0">' +
-                '<span class="ihs-uid font-mono text-zinc-400">' + escHtml(b.uid || '?') + '</span>' +
-                '<span class="ihs-val text-zinc-500">' + new Date(b.bitis).toLocaleDateString('tr-TR') + '</span>' +
-                '</div>').join('') +
-            '</div>';
-          }
-
-          if (limitAsan.length) {
-            h += '<div class="rounded-xl border border-rose-400/25 bg-rose-400/[0.05] p-3.5">' +
-              '<div class="mb-2 text-xs font-semibold text-rose-200">5 cihaz sınırını aşanlar (' + limitAsan.length + ')</div>' +
-              limitAsan.slice(0, 20).map(u =>
-                '<div class="ihs-row border-b border-white/5 py-1 text-[10px] last:border-0">' +
-                '<span class="ihs-uid font-mono text-zinc-400">' + escHtml(u) + '</span>' +
-                '<span class="ihs-val text-zinc-500">' + kullanici[u].cihaz + ' cihaz</span>' +
-                '</div>').join('') +
-              '<div class="mt-2 text-[10px] text-zinc-500">Destek sekmesinden UID ile açıp fazla cihazları silebilirsin.</div>' +
-            '</div>';
-          }
-
-          if (!uidler.length) {
-            h = '<div class="py-4 text-center text-[11px] text-zinc-500">Henüz cihaz kaydı yok.</div>';
-          }
-          if (bodyEl) bodyEl.innerHTML = h;
-        } catch (e) {
-          if (!silent) showToast('İstatistik alınamadı: ' + (e && e.code ? e.code : 'hata'));
-          if (bosEl) {
-            bosEl.classList.remove('hidden');
-            bosEl.textContent = 'Hesaplanamadı. Firestore kurallarında collectionGroup okuma izni (devices/premium/settings) gerekiyor.';
-          }
-        } finally {
-          if (btn) btn.disabled = !firebase.auth().currentUser;
-        }
-      }
-      document.getElementById('statsLoadBtn')?.addEventListener('click', () => hesaplaIstatistik(false));
-
-      // ── Hediye Premium komut üreteci ──
-      document.getElementById('giftGenBtn')?.addEventListener('click', () => {
-        const uid = (document.getElementById('giftUid')?.value || '').trim();
-        const sec = document.getElementById('giftDays')?.value || '30';
-        const out = document.getElementById('giftOut');
-        if (!out) return;
-        if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) {
-          out.classList.remove('hidden');
-          out.innerHTML = '<div class="rounded-xl border border-rose-400/25 bg-rose-400/[0.06] p-3 text-[11px] text-rose-200">Geçerli bir UID gir (28 karakter civarı, harf ve rakam).</div>';
-          return;
-        }
-        let bitis, aciklama;
-        if (sec === 'kaldir') { bitis = null; aciklama = 'Hediye premium kaldırılır.'; }
-        else if (sec === 'suresiz') { bitis = '0'; aciklama = 'Süresiz hediye premium verilir.'; }
-        else {
-          bitis = String(Math.floor(Date.now() / 1000) + parseInt(sec, 10) * 86400);
-          aciklama = parseInt(sec, 10) + ' gün hediye premium verilir (bitiş: ' +
-            new Date(parseInt(bitis, 10) * 1000).toLocaleDateString('tr-TR') + ').';
-        }
-        const iddia = bitis === null
-          ? "del(.ihs_gift_ad_free, .ihs_gift_until, .ihs_pro, .ihs_pro_until)"
-          : "(. + {ihs_gift_ad_free:true, ihs_gift_until:" + bitis + "}) | del(.ihs_pro, .ihs_pro_until)";
-        const komut =
-          'UID=' + uid + '\n' +
-          'T=$(gcloud auth print-access-token)\n' +
-          'K=$(curl -s -X POST "https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:lookup" \\\n' +
-          '  -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\\n' +
-          '  -d "{\\"localId\\":[\\"$UID\\"]}" | jq -c \'.users[0]\')\n' +
-          'YENI=$(echo "$K" | jq -r \'.customAttributes // "{}"\' | jq -c \'' + iddia + '\')\n' +
-          'curl -s -X POST "https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:update" \\\n' +
-          '  -H "Authorization: Bearer $T" -H "Content-Type: application/json" \\\n' +
-          '  -d "$(jq -nc --arg u "$UID" --arg c "$YENI" \'{localId:$u, customAttributes:$c}\')" | jq .';
-        out.classList.remove('hidden');
-        out.innerHTML =
-          '<div class="rounded-xl border border-white/10 bg-black/30 p-3">' +
-            '<div class="text-[11px] font-semibold text-zinc-200">' + escHtml(aciklama) + '</div>' +
-            '<pre class="mt-2 overflow-auto rounded-lg bg-black/50 p-2.5 text-[10px] leading-relaxed text-zinc-300">' + escHtml(komut) + '</pre>' +
-            '<div class="mt-2 flex flex-wrap gap-2">' +
-              '<button id="giftCopyBtn" type="button" class="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Kopyala</button>' +
-              '<a href="https://shell.cloud.google.com/?show=terminal" target="_blank" rel="noopener" class="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Cloud Shell\'i Aç</a>' +
-            '</div>' +
-            '<div class="mt-2 text-[10px] leading-relaxed text-zinc-500">Kullanıcı uygulamada çıkış-giriş yaptığında ya da claim yenilendiğinde premium açılır. Mevcut diğer claim\'ler korunur.</div>' +
-          '</div>';
-        document.getElementById('giftCopyBtn')?.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(komut); showToast('Komut kopyalandı'); } catch (_) {}
-        });
-      });
 
       function renderUserHeader(userDoc, uid) {
         const box = document.getElementById('supportUserHeaderCard');
@@ -2629,31 +2280,16 @@
           let userDocData = null;
 
           if (rawQuery.includes('@')) {
-            // E-posta yalnızca Firebase Authentication'da tutulur; Firestore'da
-            // hiçbir yerde yazılı değil (uygulama users/{uid} belgesine alan
-            // yazmıyor). İstemci tarafından Auth sorgulanamaz. Bu yüzden
-            // e-posta → UID çevirisi Cloud Shell'den yapılır.
-            const komut = "gcloud config set project ihsplayer >/dev/null && curl -s -X POST " +
-              "'https://identitytoolkit.googleapis.com/v1/projects/ihsplayer/accounts:lookup' " +
-              "-H \"Authorization: Bearer $(gcloud auth print-access-token)\" " +
-              "-H 'Content-Type: application/json' " +
-              "-d '{\"email\":[\"" + rawQuery + "\"]}' | jq -r '.users[0].localId'";
-            const box = document.getElementById('supportResultBox');
-            if (box) {
-              box.classList.remove('hidden');
-              box.innerHTML = '<div class="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3">' +
-                '<div class="text-[11px] font-bold text-amber-200">E-posta ile arama Firestore\'dan yapılamaz</div>' +
-                '<div class="mt-1 text-[11px] leading-relaxed text-zinc-300">E-posta adresleri Firebase Authentication\'da durur, Firestore\'da kayıtlı değil. UID\'yi almak için aşağıdaki komutu <b>Cloud Shell</b>\'de çalıştır, dönen UID\'yi yukarıya yapıştır.</div>' +
-                '<pre class="mt-2 overflow-auto rounded-lg bg-black/40 p-2 text-[10px] text-zinc-300">' + escHtml(komut) + '</pre>' +
-                '<button id="copyLookupCmdBtn" type="button" class="mt-2 rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-zinc-200">Komutu Kopyala</button>' +
-                '<div class="mt-2 text-[10px] text-zinc-500">Alternatif: alttaki “Kullanıcıları Listele” ile cihaz kayıtlarından UID bulabilirsin.</div>' +
-              '</div>';
-              document.getElementById('copyLookupCmdBtn')?.addEventListener('click', async () => {
-                try { await navigator.clipboard.writeText(komut); showToast('Komut kopyalandı'); } catch (_) {}
-              });
+            let qSnap = await fsDb.collection('users').where('email', '==', rawQuery.toLowerCase()).limit(1).get();
+            if (qSnap.empty && rawQuery !== rawQuery.toLowerCase()) {
+              qSnap = await fsDb.collection('users').where('email', '==', rawQuery).limit(1).get();
             }
-            showToast('E-posta için Cloud Shell komutu hazırlandı');
-            return;
+            if (qSnap.empty) {
+              showToast("Bu Gmail users dizininde bulunamadı (v1.1.8 için UID gir)");
+              return;
+            }
+            uid = qSnap.docs[0].id;
+            userDocData = qSnap.docs[0].data() || {};
           } else {
             const uSnap = await fsDb.collection('users').doc(uid).get();
             if (uSnap.exists) userDocData = uSnap.data() || {};
@@ -2905,11 +2541,8 @@
           document.getElementById('supportLookupBtn').disabled = !yetkili;
           document.getElementById('loadUsersBtn').disabled = !yetkili;
           document.getElementById('loadConfigBtn').disabled = !yetkili;
-          const statsBtn = document.getElementById('statsLoadBtn');
-          if (statsBtn) statsBtn.disabled = !yetkili;
           document.getElementById('saveConfigBtn').disabled = !yetkili;
           pullBtn.classList.toggle('hidden', !yetkili);
-          document.getElementById('restoreBtn')?.classList.toggle('hidden', !yetkili);
           document.getElementById('refreshLiveBtn')?.classList.toggle('hidden', !yetkili);
           authWho.classList.toggle('hidden', !girdi);
           if (girdi) {
@@ -3057,185 +2690,29 @@
         showToast('v1.1.8 yenilikleri (TR + EN) yüklendi');
       });
 
-      // Yayınlanacak belgeleri gözden geçirir, insan okunur uyarı listesi döner.
-      // Her kontrol, uygulama kodunda doğrulanmış bir davranışa dayanıyor.
-      function yayinKontrol(belgeler) {
-        const u = [];
-        const gorulenId = {};
-        let bannerSayisi = 0;
-
-        belgeler.forEach((b) => {
-          const id = String(b.id || '').trim();
-          const ad = (b.title || id || '(başlıksız)').slice(0, 40);
-          const yayinda = b.enabled !== false && !b.archived;
-
-          if (!id) { u.push('Bir kaydın id alanı boş — Firestore belgesi oluşturulamaz.'); return; }
-          gorulenId[id] = (gorulenId[id] || 0) + 1;
-
-          const yenilikKarti = Array.isArray(b.notes) || Array.isArray(b.notes_en);
-
-          if (yayinda && !yenilikKarti) {
-            if (!String(b.title || '').trim()) {
-              u.push('"' + id + '": başlık boş. Uygulama "Duyuru" yazacak.');
-            }
-            // Uygulama EN alanı boşsa Türkçeye düşüyor (WhatsNew.localizedTitle).
-            if (!String(b.title_en || '').trim() || !String(b.body_en || '').trim()) {
-              u.push('"' + ad + '": İngilizce alan eksik. İngilizce kullanan kullanıcılar Türkçe metni görecek.');
-            }
-            if (String(b.title || '').trim().length > 46) {
-              u.push('"' + ad + '": başlık ' + b.title.trim().length + ' karakter. TV ekranında taşabilir (46 üstü riskli).');
-            }
-            if (String(b.body || '').trim().length > 220) {
-              u.push('"' + ad + '": gövde ' + b.body.trim().length + ' karakter. Bildirim kartında kesilebilir.');
-            }
-          }
-
-          if (yayinda && yenilikKarti) {
-            const n = (b.notes || []).filter(x => String(x || '').trim()).length;
-            const ne = (b.notes_en || []).filter(x => String(x || '').trim()).length;
-            if (n === 0 && ne === 0) {
-              u.push('Yenilikler kartının madde listesi boş. Uygulama bu kartı hiç göstermez.');
-            } else if (ne === 0) {
-              u.push('Yenilikler kartının İngilizce maddeleri boş. Yabancı kullanıcılar Türkçe maddeleri görecek.');
-            } else if (n !== ne && n > 0 && ne > 0) {
-              u.push('Yenilikler kartı: ' + n + ' Türkçe madde, ' + ne + ' İngilizce madde. Sayılar tutmuyor.');
-            }
-          }
-
-          if (yayinda && b.important) bannerSayisi++;
-
-          const link = String(b.link || '').trim();
-          if (link && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(link)) {
-            u.push('"' + ad + '": bağlantı geçerli görünmüyor (' + link.slice(0, 40) + '). Tıklayan hiçbir yere gitmez.');
-          }
-
-          const bitis = String(b.end || '').trim();
-          if (yayinda && bitis && /^\d{4}-\d{2}-\d{2}$/.test(bitis)) {
-            const bugun = new Date().toISOString().slice(0, 10);
-            if (bitis < bugun) {
-              u.push('"' + ad + '": bitiş tarihi geçmiş (' + bitis + ') ama kayıt açık. Arşivlemek isteyebilirsin.');
-            }
-          }
-        });
-
-        Object.keys(gorulenId).forEach((id) => {
-          if (gorulenId[id] > 1) {
-            u.push('"' + id + '" id\'si ' + gorulenId[id] + ' kez kullanılmış. Aynı belgenin üzerine yazılır, biri kaybolur.');
-          }
-        });
-
-        if (bannerSayisi > 1) {
-          u.push(bannerSayisi + ' kayıtta "Önemli" açık. Uygulama açılışta her biri için 6 saniyelik banner gösterir; üst üste binerler.');
-        }
-
-        return u;
-      }
-
       publishBtn.addEventListener('click', async () => {
         if (!fbHazir() || !firebase.auth().currentUser) return;
         commitFormDraft(true);
         const belgeler = buildExportJson();
         if (!belgeler.length) { showToast('Yayınlanacak bir şey yok'); return; }
-
-        // ── Yayın öncesi kontrol ────────────────────────────────────────────
-        // Binlerce kullanıcıya gitmeden önce yakalanması gereken hatalar.
-        // Hiçbiri yayını engellemez; onay ister.
-        const uyarilar = yayinKontrol(belgeler);
-        if (uyarilar.length) {
-          const metin = 'YAYIN ÖNCESİ KONTROL — ' + uyarilar.length + ' uyarı\n\n'
-            + uyarilar.map((u, i) => (i + 1) + '. ' + u).join('\n\n')
-            + '\n\nYine de yayınlanacak mı?';
-          if (!confirm(metin)) { showToast('Yayın iptal edildi'); return; }
-        }
-
         publishBtn.disabled = true;
         const eskiMetin = publishBtn.textContent;
         publishBtn.textContent = 'Yayınlanıyor…';
         try {
           const mevcutSnap = await fsDb.collection('announcements').get();
           const aktifIdler = new Set();
-          belgeler.forEach((b) => aktifIdler.add(String(b.id || '').trim() || ('n_' + Date.now())));
-
-          // ── Değişiklik özeti ──────────────────────────────────────────────
-          const canliIdler = new Set(mevcutSnap.docs.map(d => d.id));
-          const yeniler    = [...aktifIdler].filter(id => !canliIdler.has(id));
-          const silinecek  = mevcutSnap.docs.filter(d => !aktifIdler.has(d.id));
-          const kalanlar   = [...aktifIdler].filter(id => canliIdler.has(id));
-
-          /* GÜVENLİK KİLİDİ
-             Bu panel, listede olmayan her canlı belgeyi siler. Temiz bir
-             tarayıcıda (localStorage boş) panel varsayılan durumla açılır;
-             o hâlde Yayınla'ya basmak CANLI DUYURULARIN TAMAMINI silerdi.
-             Bu yüzden: Firestore'dan bir kez çekilmemişse hiçbir şey
-             silinmez, yalnızca ekleme/güncelleme yapılır. */
-          const cekilmemis = !liveSnapshots;
-          let silmeyiAtla = false;
-          if (cekilmemis && silinecek.length) {
-            silmeyiAtla = true;
-          }
-
-          if (silinecek.length && !silmeyiAtla) {
-            const adlar = silinecek.slice(0, 8)
-              .map(d => '• ' + (d.id + ' — ' + ((d.data() || {}).title || '(başlıksız)')))
-              .join('\n');
-            const fazla = silinecek.length > 8 ? '\n… ve ' + (silinecek.length - 8) + ' tane daha' : '';
-            if (!confirm(
-                'YAYIN ÖZETİ\n\n' +
-                'Yeni       : ' + yeniler.length + '\n' +
-                'Güncellenen: ' + kalanlar.length + '\n' +
-                'SİLİNECEK  : ' + silinecek.length + '\n\n' +
-                adlar + fazla + '\n\nDevam edilsin mi?')) {
-              showToast('Yayın iptal edildi');
-              return;
-            }
-          } else if (yeniler.length || kalanlar.length) {
-            if (!confirm('YAYIN ÖZETİ\n\nYeni: ' + yeniler.length +
-                         '\nGüncellenen: ' + kalanlar.length +
-                         (silmeyiAtla ? '\n\n(Firestore\'dan çekilmediği için silme yapılmayacak)' : '') +
-                         '\n\nDevam edilsin mi?')) {
-              showToast('Yayın iptal edildi');
-              return;
-            }
-          }
-
-          // ── Geri alma için yedek ──────────────────────────────────────────
-          // Canlı hâl tek bir belgeye yazılır: 1 belge = 1 yazma, ucuz.
-          const damga = new Date().toISOString().replace(/[:.]/g, '-');
-          try {
-            await fsDb.collection('announcements_history').doc(damga).set({
-              alindi: damga,
-              yonetici: (firebase.auth().currentUser || {}).email || '',
-              belgeler: mevcutSnap.docs.map(d => Object.assign({ id: d.id }, d.data())),
-            });
-          } catch (yedekHata) {
-            if (!confirm('Yedek alınamadı (' + (yedekHata && yedekHata.code) +
-                         ').\nGeri alma mümkün olmayacak. Yine de yayınlansın mı?')) {
-              showToast('Yayın iptal edildi');
-              return;
-            }
-          }
-
           const toplu = fsDb.batch();
           belgeler.forEach((b) => {
             const kimlik = String(b.id || '').trim() || ('n_' + Date.now());
+            aktifIdler.add(kimlik);
             toplu.set(fsDb.collection('announcements').doc(kimlik), b, { merge: true });
           });
-          if (!silmeyiAtla) {
-            silinecek.forEach((doc) => toplu.delete(doc.ref));
-          }
+          mevcutSnap.docs.forEach((doc) => {
+            if (!aktifIdler.has(doc.id)) {
+              toplu.delete(doc.ref);
+            }
+          });
           await toplu.commit();
-
-          // ── Denetim kaydı ─────────────────────────────────────────────────
-          fsDb.collection('admin_log').add({
-            islem: 'duyuru_yayin',
-            yonetici: (firebase.auth().currentUser || {}).email || '',
-            yeni: yeniler.length,
-            guncellenen: kalanlar.length,
-            silinen: silmeyiAtla ? 0 : silinecek.length,
-            silinenIdler: silmeyiAtla ? [] : silinecek.map(d => d.id),
-            yedek: damga,
-            zaman: firebase.firestore.FieldValue.serverTimestamp(),
-          }).catch(() => {});
           liveSnapshots = {};
           state.notifications.forEach(n => { liveSnapshots[n.id] = docComparable(n); });
           liveWhatsNewSnapshot = whatsNewComparable();
@@ -3249,86 +2726,6 @@
         } finally {
           publishBtn.textContent = eskiMetin;
           publishBtn.disabled = !firebase.auth().currentUser;
-        }
-      });
-
-      /* ── Geri alma ────────────────────────────────────────────────────────
-       * Her yayından önce canlı hâl announcements_history altına tek belge
-       * olarak yazılıyor. Burada son 10 yedek listelenir ve seçilen yedek
-       * aynen geri yazılır: yedekte olmayan belgeler silinir, olanlar üzerine
-       * yazılır. Geri alma işlemi de kendi yedeğini alır, yani geri almayı
-       * geri alabilirsin.
-       */
-      document.getElementById('restoreBtn')?.addEventListener('click', async () => {
-        if (!fbHazir() || !firebase.auth().currentUser) return;
-        const btn = document.getElementById('restoreBtn');
-        btn.disabled = true;
-        try {
-          const snap = await fsDb.collection('announcements_history')
-            .orderBy('alindi', 'desc').limit(10).get();
-          if (snap.empty) { showToast('Henüz yedek yok'); return; }
-
-          const liste = snap.docs.map((d, i) => {
-            const v = d.data() || {};
-            const kac = Array.isArray(v.belgeler) ? v.belgeler.length : 0;
-            const t = String(v.alindi || d.id).replace('T', ' ').slice(0, 16).replace(/-/g, (m, o) => o < 8 ? '-' : ':');
-            return (i + 1) + ') ' + t + '  —  ' + kac + ' duyuru';
-          }).join('\n');
-
-          const sec = prompt('GERİ ALINACAK YEDEK\n\n' + liste +
-            '\n\nNumara yaz (1 = en yeni), iptal için boş bırak:');
-          const no = parseInt(sec, 10);
-          if (!Number.isFinite(no) || no < 1 || no > snap.docs.length) { showToast('İptal edildi'); return; }
-
-          const secilen = snap.docs[no - 1];
-          const veri = secilen.data() || {};
-          const geri = Array.isArray(veri.belgeler) ? veri.belgeler : [];
-          if (!confirm('Bu yedeğe dönülecek:\n\n' + (veri.alindi || secilen.id) +
-                       '\n' + geri.length + ' duyuru\n\nŞu andaki hâl önce yedeklenecek. Devam?')) {
-            showToast('İptal edildi'); return;
-          }
-
-          btn.textContent = 'Geri alınıyor…';
-
-          // Geri almanın kendisi de yedeklenir.
-          const mevcut = await fsDb.collection('announcements').get();
-          const damga = new Date().toISOString().replace(/[:.]/g, '-');
-          await fsDb.collection('announcements_history').doc(damga).set({
-            alindi: damga,
-            yonetici: (firebase.auth().currentUser || {}).email || '',
-            not: 'geri alma oncesi',
-            belgeler: mevcut.docs.map(d => Object.assign({ id: d.id }, d.data())),
-          });
-
-          const geriIdler = new Set(geri.map(b => String(b.id)));
-          const toplu = fsDb.batch();
-          geri.forEach((b) => {
-            const kimlik = String(b.id || '').trim();
-            if (!kimlik) return;
-            const kopya = Object.assign({}, b);
-            toplu.set(fsDb.collection('announcements').doc(kimlik), kopya);
-          });
-          mevcut.docs.forEach((d) => { if (!geriIdler.has(d.id)) toplu.delete(d.ref); });
-          await toplu.commit();
-
-          fsDb.collection('admin_log').add({
-            islem: 'duyuru_geri_alma',
-            yonetici: (firebase.auth().currentUser || {}).email || '',
-            yedek: veri.alindi || secilen.id,
-            geriYazilan: geri.length,
-            oncekiYedek: damga,
-            zaman: firebase.firestore.FieldValue.serverTimestamp(),
-          }).catch(() => {});
-
-          showToast(geri.length + ' duyuru geri yazıldı — panele çekiliyor');
-          document.getElementById('pullBtn')?.click();
-        } catch (e) {
-          showToast(e && e.code === 'permission-denied'
-            ? 'Yetki yok (kurallara announcements_history eklendi mi?)'
-            : 'Geri alınamadı: ' + (e && e.code ? e.code : 'hata'));
-        } finally {
-          btn.textContent = 'Geri Al';
-          btn.disabled = false;
         }
       });
 
