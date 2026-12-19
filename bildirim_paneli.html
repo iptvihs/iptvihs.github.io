@@ -100,7 +100,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-base font-bold tracking-tight text-white">İHS Admin</span>
-            <span class="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-400">Pro Panel</span>
+            <span class="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-400">Premium Panel</span>
           </div>
           <p class="text-[11px] text-zinc-500">TV · Mobil · Windows · TR/EN · Sürüm &amp; Zamanlama Yönetimi</p>
         </div>
@@ -113,7 +113,7 @@
         </span>
         <label class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-300">
           <span class="text-zinc-500">Sürüm</span>
-          <input id="releaseVersion" type="text" placeholder="1.1.8"
+          <input id="releaseVersion" type="text" placeholder="1.1.9"
                  class="w-16 bg-transparent text-white outline-none placeholder:text-zinc-600" />
         </label>
         <label for="importJsonInput" class="cursor-pointer rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.08]">
@@ -233,6 +233,7 @@
             <button type="button" data-tpl="release" class="tpl-btn rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-red-500/40 hover:text-white">Yeni Sürüm</button>
             <button type="button" data-tpl="maint" class="tpl-btn rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-white">Bakım</button>
             <button type="button" data-tpl="premium" class="tpl-btn rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-yellow-500/40 hover:text-white">Premium</button>
+            <button type="button" data-tpl="lowend" class="tpl-btn rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-emerald-500/40 hover:text-white">Düşük Cihaz İpucu</button>
           </div>
 
           <form id="notifForm" class="space-y-4">
@@ -416,7 +417,7 @@
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold text-white">Canlı Önizleme &amp; Sürüm Simülatörü</h2>
-              <p id="simStatusLine" class="text-[10px] text-zinc-400">v1.1.8 (30) kullanıcısı bunu görür</p>
+              <p id="simStatusLine" class="text-[10px] text-zinc-400">v1.1.9 (31) kullanıcısı bunu görür</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <div class="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-[11px]">
@@ -433,6 +434,7 @@
                 <button id="previewLangEn" type="button" class="rounded-md px-2 py-0.5 font-semibold text-zinc-400 hover:text-white">EN</button>
               </div>
               <select id="simVersionSelect" class="input-dark rounded-lg px-2 py-0.5 text-[11px]">
+                <option value="31">v1.1.9 (31)</option>
                 <option value="30">v1.1.8 (30)</option>
                 <option value="29">v1.1.7 (29)</option>
                 <option value="28">v1.1.6 (28)</option>
@@ -484,11 +486,11 @@
                 <h2 class="text-sm font-bold text-white">Yenilikler (Giriş · Popup · Splash)</h2>
                 <span id="whatsNewSyncBadge" class="rounded-md bg-zinc-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">Yerel</span>
               </div>
-              <p class="text-[11px] text-zinc-500">TV/Mobil Giriş, Güncelleme Popup ve Splash tek yerden yönetilir</p>
+              <p class="text-[11px] text-zinc-500">Bildirimler listesine karışmaz (type: whats_new) · Giriş, Popup ve Ayarlar → Sürüm Yenilikleri</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="fillV118NotesBtn" type="button" class="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-zinc-300 hover:border-white/25 hover:text-white">
-                v1.1.8 Yükle
+                v1.1.9 Yükle
               </button>
               <button id="autoTranslateWnBtn" type="button" class="rounded-lg border border-sky-500/35 bg-sky-500/10 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/20">
                 TR &rarr; EN
@@ -550,6 +552,7 @@
                 <button type="button" data-vc="28" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.6 (28)</button>
                 <button type="button" data-vc="29" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.7 (29)</button>
                 <button type="button" data-vc="30" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.8 (30)</button>
+                <button type="button" data-vc="31" class="vc-chip rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 hover:text-white">1.1.9 (31)</button>
               </div>
               <div class="grid grid-cols-[1fr_auto] gap-2">
                 <div>
@@ -593,7 +596,7 @@
           <div class="border-t border-white/5 pt-3.5 space-y-2.5">
             <div class="text-xs font-semibold text-zinc-300">Eski Sürümlere Güncelleme Uyarısı <span class="text-[10px] font-normal text-zinc-500">(hedef altındaki tüm cihazlara)</span></div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="quickUpdVerInp" type="text" value="1.1.8" placeholder="1.1.8" class="input-dark w-24 rounded-xl px-3 py-2 text-xs" />
+              <input id="quickUpdVerInp" type="text" value="1.1.9" placeholder="1.1.9" class="input-dark w-24 rounded-xl px-3 py-2 text-xs" />
               <button id="quickUpdBtn" type="button" disabled class="flex-1 rounded-xl border border-red-500/35 bg-red-600/15 px-3 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-600/25 disabled:cursor-not-allowed disabled:opacity-40">
                 Güncelleme Uyarısını Yayınla / Kapat
               </button>
@@ -713,36 +716,28 @@
 
       const defaultState = {
         enabled: true,
-        title: 'v1.1.8 Yenilikleri',
-        title_en: "What's New in v1.1.8",
+        title: 'v1.1.9 Yenilikleri',
+        title_en: "What's New in v1.1.9",
         notes: [
-          'Mobilde Chromecast desteği — TV\'ye aktarma (Premium)',
-          'TV Ana Menü: #1 TREND özet şeridi, odak kenar kesilmesi ve D-Pad düzeltmeleri',
-          'Mobil Ana Menü & Arama: Bağımsız arama ekranı, yazım hatası toleransı ve oyuncu/yönetmen araması',
-          'TV\'de çift motorlu Sesli Arama eklendi',
-          'Daha hızlı açılış: %100 sonrası bekleme kaldırıldı, RAM ve kaydırma performansı artırıldı',
-          'Modern OLED ve Buzlu Cam dahil 12 yeni tema (ücretsiz) + 16 ayar için tam bulut eşitleme (Premium)',
-          'Minimal Canlı TV Yayın Bilgisi, yenilenen TV EPG Rehberi, Catch-Up (Premium) ve RAM dostu hatırlatıcılar (3 ücretsiz, sınırsız Premium)',
-          'Premium & Abonelik: Ücretsiz deneme teklifi, 5 cihaz listesinde gerçek cihaz adı, "Hakkımı Yenile" ile anında slot açma ve web senkronu'
+          'Tekrarlanan kanalları tek satırda birleştirme ve oynatıcı içinden kaynak değiştirme eklendi',
+          'Düşük donanımlı cihazlar için Shimmer Performans Modu (varsayılan: Kapalı, Film & Dizi, Her Yerde) eklendi',
+          'Canlı TV alt kontrol paneli ve kanal geçiş bandı daha sade ve hızlı hale getirildi',
+          'Beyaz tema detay ekranları ve EPG rehber yükleme akışı iyileştirildi'
         ],
         notes_en: [
-          'Chromecast support on mobile — cast to TV (Premium)',
-          'TV Home: #1 TREND overview strip, focus border clipping fix, and smoother D-Pad navigation',
-          'Mobile Home & Search: Dedicated search screen, typo tolerance, and actor/director search',
-          'Added dual-engine TV Voice Search',
-          'Faster startup: eliminated post-100% stall and improved RAM & scrolling performance',
-          '12 refreshed themes including Modern OLED & Frosted Glass (Free) + full 16-setting cloud sync (Premium)',
-          'Minimal Live TV Stream Info, upgraded TV EPG Guide, Catch-Up (Premium), and RAM-friendly reminders (3 free, unlimited Premium)',
-          'Premium & Billing: Free trial offer support, friendly device names in 5-device list, instant slot unlock on Refresh, and web sync'
+          'Added duplicate channel merging and in-player source switching',
+          'Added Shimmer Performance Mode for low-end devices (default: Off, Movies & Series, Everywhere)',
+          'Streamlined the Live TV bottom control dock and channel zap banner',
+          'Improved Light theme detail screens and EPG guide loading state'
         ],
         notifications: [
           {
-            id: 'v118_release',
+            id: 'v119_release',
             enabled: true,
-            title: 'v1.1.8 Güncellemesi Yayında',
-            title_en: 'v1.1.8 Update Is Live',
-            body: 'Daha hızlı açılış, TV sesli arama, oyuncu araması, yeni OLED/Buzlu Cam temaları ve yenilenen EPG rehberi eklendi.',
-            body_en: 'Faster startup, TV voice & cast search, new OLED/Frosted Glass themes, and a refreshed EPG guide are here.',
+            title: 'v1.1.9 Güncellemesi Yayında',
+            title_en: 'v1.1.9 Update Is Live',
+            body: 'Aynı kanalları birleştirme, oynatıcıdan kaynak seçimi, varsayılan kapalı Shimmer Performans Modu ve daha sade Canlı TV paneli eklendi.',
+            body_en: 'Duplicate channel merging, in-player source switching, default-off Shimmer Performance Mode, and a cleaner Live TV dock are here.',
             type: 'update',
             target: 'all',
             platform: 'all',
@@ -925,7 +920,7 @@
             title_en: state.title_en.trim(),
             body: '',
             body_en: '',
-            type: 'info',
+            type: 'whats_new',
             important: false,
             notes: notlar,
             notes_en: notlarEn,
@@ -1715,12 +1710,12 @@
           version_mode: 'all', version_target: '', important: true
         },
         release: {
-          title: 'Yeni Sürüm v1.1.8 Yayında',
-          body: 'Daha hızlı açılış, TV sesli arama ve yeni temalar için uygulamanızı güncellemeyi unutmayın.',
-          title_en: 'New Update v1.1.8 Is Live',
-          body_en: 'Update now for faster startup, TV voice search, and brand-new OLED themes.',
+          title: 'Yeni Sürüm v1.1.9 Yayında',
+          body: 'Aynı kanalları birleştirme, oynatıcıdan kaynak seçimi, düşük cihazlar için Shimmer Performans Modu ve daha hızlı Canlı TV paneli için güncelleyin.',
+          title_en: 'New Update v1.1.9 Is Live',
+          body_en: 'Update for duplicate channel merging, in-player source switching, Shimmer Performance Mode, and a faster Live TV dock.',
           type: 'update', target: 'all', platform: 'all',
-          version_mode: 'below', version_target: '1.1.8', important: true
+          version_mode: 'below', version_target: '1.1.9', important: true
         },
         maint: {
           title: 'Kısa Süreli Bakım Çalışması',
@@ -1737,6 +1732,14 @@
           body_en: 'Enjoy up to 5 devices, Catch-Up playback, and unlimited EPG reminders.',
           type: 'premium', target: 'all', platform: 'all',
           version_mode: 'all', version_target: '', important: true
+        },
+        lowend: {
+          title: 'Daha Akıcı Deneyim İpucu',
+          body: 'Cihazınızda kasma hissederseniz Ayarlar → Shimmer Performans Modu seçeneğini "Kapalı" veya "Film & Dizi" yapabilirsiniz.',
+          title_en: 'Smooth Performance Tip',
+          body_en: 'If your device feels sluggish, set Settings → Shimmer Performance Mode to "Off" or "Movies & Series".',
+          type: 'info', target: 'all', platform: 'all',
+          version_mode: 'all', version_target: '', important: false
         }
       };
 
@@ -2122,7 +2125,18 @@
           const vName = d.versionName || '?';
           const vCode = d.versionCode || '?';
           const dt = d.updatedAt ? (' · ' + new Date(d.updatedAt * 1000).toLocaleDateString('tr-TR')) : '';
-          badge.textContent = "Play'de Aktif Sürüm: v" + vName + " (" + vCode + ")" + dt;
+          badge.textContent = "Play'de Aktif Sürüm: v" + vName + " (" + vCode + ")" + dt + " · Tıkla & Doldur";
+          badge.title = "Sürüm kutularına otomatik doldurmak için tıkla";
+          badge.classList.add('cursor-pointer', 'hover:border-sky-400/50', 'hover:text-sky-200');
+          badge.onclick = () => {
+            if (vName === '?') return;
+            const rvEl = document.getElementById('releaseVersion');
+            const quEl = document.getElementById('quickUpdVerInp');
+            if (rvEl) rvEl.value = vName;
+            if (quEl) quEl.value = vName;
+            saveState();
+            showToast('Sürüm alanları v' + vName + ' olarak dolduruldu');
+          };
           badge.classList.remove('hidden');
           const rv = document.getElementById('releaseVersion');
           if (rv && !rv.value.trim() && vName !== '?') {
@@ -2346,14 +2360,49 @@
             '<div>Senkron Kanal/Favori: <b class="text-white">' + chanCount + '</b></div>' +
             '</div>';
 
-          // 3. Ayarlar Özeti
+          // 3. Ayarlar Özeti (Gerçek FirestoreSyncRepository.kt alanları)
           const setCard = document.getElementById('supportSettingsCard');
           if (setData) {
+            const shimmerMap = { off: 'Kapalı', vod_only: 'Film & Dizi', all: 'Her Yerde' };
+            const sModeKey = String(setData.focusShimmerMode || 'off').toLowerCase();
+            const sModeLbl = shimmerMap[sModeKey] || sModeKey;
+            const mergeLbl = setData.mergeDuplicateChannels === false ? 'Kapalı' : 'Açık';
+            const langLbl = String(setData.appLanguage || 'tr').toUpperCase();
             setCard.innerHTML = '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Uygulama Ayarları</div>' +
               '<div class="mt-1.5 space-y-1 text-zinc-300">' +
-              '<div>Dil: <b class="text-white">' + escHtml(setData.appLanguage || 'tr') + '</b> · Buffer: <b class="text-white">' + escHtml(setData.bufferSizeSec ?? '-') + ' sn</b></div>' +
-              '<div>Tema: <b class="text-white">' + escHtml(setData.backgroundTheme || '-') + ' / ' + escHtml(setData.accentTheme || '-') + '</b></div>' +
+              '<div>Dil: <b class="text-white">' + escHtml(langLbl) + '</b> · Buffer: <b class="text-white">' + escHtml(setData.bufferSizeSec ?? '-') + ' sn</b></div>' +
+              '<div>Tema: <b class="text-white">' + escHtml(setData.bgColor || '-') + ' / ' + escHtml(setData.selectionColor || '-') + '</b></div>' +
+              '<div>Shimmer: <b class="' + (sModeKey === 'off' ? 'text-emerald-400' : 'text-amber-300') + '">' + escHtml(sModeLbl) + '</b> · Birleştirme: <b class="text-white">' + mergeLbl + '</b></div>' +
+              '</div>' +
+              '<div class="mt-2.5 flex flex-wrap gap-1.5">' +
+              '<button id="btnRemoteShimmerOff" type="button" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/20">Shimmer Kapat</button>' +
+              '<button id="btnRemoteLowEndSafe" type="button" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20">Düşük Cihaz Modu</button>' +
               '</div>';
+            document.getElementById('btnRemoteShimmerOff')?.addEventListener('click', async () => {
+              if (!confirm('Bu kullanıcının bulut ayarında focusShimmerMode = "off" (Kapalı) yapılsın mı?')) return;
+              try {
+                await userRef.collection('settings').doc('app').set({ focusShimmerMode: 'off', updatedAt: Date.now() }, { merge: true });
+                showToast('Kullanıcı için Shimmer kapatıldı');
+                lookupSupportUser();
+              } catch (e) {
+                showToast('Güncellenemedi: ' + (e && e.code ? e.code : 'hata'));
+              }
+            });
+            document.getElementById('btnRemoteLowEndSafe')?.addEventListener('click', async () => {
+              if (!confirm('Düşük cihaz ayarları (Shimmer: Kapalı, Kanal Birleştirme: Açık, Buffer: 5 sn) uygulansın mı?')) return;
+              try {
+                await userRef.collection('settings').doc('app').set({
+                  focusShimmerMode: 'off',
+                  mergeDuplicateChannels: true,
+                  bufferSizeSec: 5,
+                  updatedAt: Date.now()
+                }, { merge: true });
+                showToast('Düşük cihaz güvenli profili uygulandı');
+                lookupSupportUser();
+              } catch (e) {
+                showToast('Güncellenemedi: ' + (e && e.code ? e.code : 'hata'));
+              }
+            });
           } else {
             setCard.innerHTML = '<div class="text-[10px] uppercase tracking-wider text-zinc-500">Uygulama Ayarları</div>' +
               '<div class="mt-1 text-zinc-400">Bulutta kayıtlı ayar bulunamadı.</div>';
@@ -2495,7 +2544,7 @@
             if (!silent) showToast('Firestore koleksiyonu şu an boş');
             return;
           }
-          const ana = hepsi.find(x => x.id === 'whatsnew' || Array.isArray(x.notes)) || {};
+          const ana = hepsi.find(x => x.id === 'whatsnew' || ['whats_new', 'whatsnew', 'changelog', 'release'].includes(String(x.type || '').toLowerCase()) || Array.isArray(x.notes)) || {};
           const notifsOnly = hepsi.filter(x => x !== ana).sort((a, b) => (b.order || 0) - (a.order || 0));
           state = {
             enabled: ana.enabled !== false,
@@ -2512,7 +2561,15 @@
             title: (ana.title || '').trim(),
             title_en: (ana.title_en || '').trim(),
             notes: Array.isArray(ana.notes) ? ana.notes.map(s => String(s).trim()).filter(Boolean) : [],
-            notes_en: Array.isArray(ana.notes_en) ? ana.notes_en.map(s => String(s).trim()).filter(Boolean) : []
+            notes_en: Array.isArray(ana.notes_en) ? ana.notes_en.map(s => String(s).trim()).filter(Boolean) : [],
+            version: typeof ana.version === 'string' ? ana.version.trim() : '',
+            once: !!ana.once,
+            start: typeof ana.start === 'string' ? ana.start.trim() : '',
+            end: typeof ana.end === 'string' ? ana.end.trim() : '',
+            upTo: ana.min_version ? String(ana.min_version) : '',
+            from: ana.max_version ? String(ana.max_version) : '',
+            advLink: typeof ana.link === 'string' ? ana.link.trim() : '',
+            advLinkLabel: typeof ana.link_label === 'string' ? ana.link_label.trim() : ''
           }) : null;
           lastSyncTime = new Date().toLocaleTimeString('tr-TR');
           const sk = document.getElementById('releaseVersion');
@@ -2685,9 +2742,9 @@
         state.notes = defaultState.notes.slice();
         state.notes_en = defaultState.notes_en.slice();
         const rv = document.getElementById('releaseVersion');
-        if (rv && !rv.value.trim()) rv.value = '1.1.8';
+        if (rv && !rv.value.trim()) rv.value = '1.1.9';
         renderAll();
-        showToast('v1.1.8 yenilikleri (TR + EN) yüklendi');
+        showToast('v1.1.9 yenilikleri (TR + EN) yüklendi');
       });
 
       publishBtn.addEventListener('click', async () => {
@@ -2769,7 +2826,7 @@
         const line = document.getElementById('simStatusLine');
         const vc = parseInt(document.getElementById('simVersionSelect')?.value || '30', 10);
         if (!line) return;
-        const verMap = { 30: '1.1.8', 29: '1.1.7', 28: '1.1.6' };
+        const verMap = { 31: '1.1.9', 30: '1.1.8', 29: '1.1.7', 28: '1.1.6' };
         const verName = verMap[vc] || '1.1.8';
         if (previewMode === 'wn') {
           const upTo = parseInt(document.getElementById('advUpTo')?.value || '0', 10) || 0;
