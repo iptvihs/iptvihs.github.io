@@ -507,11 +507,19 @@
 
           <div class="mb-3">
             <label id="whatsNewTitleLabel" for="whatsNewTitle" class="mb-1 block text-[11px] font-medium text-zinc-400">Başlık (TR)</label>
-            <input id="whatsNewTitle" type="text" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+            <input id="whatsNewTitle" type="text" placeholder="Örn: v1.1.9 Yenilikleri" class="input-dark w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+
+          <div class="mb-3">
+            <div class="mb-1 flex items-center justify-between gap-2">
+              <label id="whatsNewBodyLabel" for="whatsNewTextarea" class="text-[11px] font-medium text-zinc-400">Yenilikler Metni (TR · her satır 1 madde)</label>
+              <span id="whatsNewLineCount" class="text-[10px] font-medium text-zinc-500">0 madde</span>
+            </div>
+            <textarea id="whatsNewTextarea" rows="6" placeholder="Her satıra bir yenilik maddesi yaz veya toplu yapıştır...&#10;Örn:&#10;• Kanal birleştirme eklendi&#10;• Shimmer performans modu eklendi" class="input-dark w-full resize-y rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"></textarea>
           </div>
 
           <div class="mb-3 flex gap-2">
-            <input id="newNoteInput" type="text" placeholder="Yeni madde ekle..." class="input-dark flex-1 rounded-xl px-3 py-2 text-xs" />
+            <input id="newNoteInput" type="text" placeholder="Veya tek madde ekle..." class="input-dark flex-1 rounded-xl px-3 py-2 text-xs" />
             <button id="addNoteBtn" type="button" class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]">Ekle</button>
           </div>
 
@@ -1235,9 +1243,21 @@
         globalToggle.setAttribute('aria-checked', String(state.enabled));
         document.getElementById('statusText').textContent = state.enabled ? 'Yayın Aktif' : 'Yayın Duraklatıldı';
 
+        const activeWnNotes = notesLang === 'en' ? state.notes_en : state.notes;
         document.getElementById('whatsNewTitleLabel').textContent = notesLang === 'en' ? 'Title (EN)' : 'Başlık (TR)';
         document.getElementById('whatsNewTitle').value = notesLang === 'en' ? state.title_en : state.title;
-        document.getElementById('newNoteInput').placeholder = notesLang === 'en' ? 'Add English note...' : 'Yeni Türkçe madde ekle...';
+        const wnBodyLbl = document.getElementById('whatsNewBodyLabel');
+        if (wnBodyLbl) wnBodyLbl.textContent = notesLang === 'en' ? "What's New Text (EN · one line per item)" : 'Yenilikler Metni (TR · her satır 1 madde)';
+        const wnLineCnt = document.getElementById('whatsNewLineCount');
+        if (wnLineCnt) wnLineCnt.textContent = activeWnNotes.length + (notesLang === 'en' ? ' items' : ' madde');
+        const wnTa = document.getElementById('whatsNewTextarea');
+        if (wnTa && document.activeElement !== wnTa) {
+          wnTa.value = activeWnNotes.join('\n');
+          wnTa.placeholder = notesLang === 'en'
+            ? 'Write or paste one release note per line...'
+            : 'Her satıra bir yenilik maddesi yaz veya toplu yapıştır...';
+        }
+        document.getElementById('newNoteInput').placeholder = notesLang === 'en' ? 'Or add single English note...' : 'Veya tek Türkçe madde ekle...';
 
         // KPIs
         const total = state.notifications.length;
@@ -1910,6 +1930,25 @@
         else state.title = e.target.value;
         saveState();
         document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+      });
+
+      document.getElementById('whatsNewTextarea')?.addEventListener('input', (e) => {
+        const lines = e.target.value
+          .split('\n')
+          .map(line => line.replace(/^\s*[•›▸\-*]\s*/, '').trim())
+          .filter(Boolean);
+        if (notesLang === 'en') state.notes_en = lines;
+        else state.notes = lines;
+        const cntEl = document.getElementById('whatsNewLineCount');
+        if (cntEl) cntEl.textContent = lines.length + (notesLang === 'en' ? ' items' : ' madde');
+        document.getElementById('kpiNotes').textContent = String(lines.length);
+        saveState();
+        updateWhatsNewBadge();
+        document.getElementById('jsonOutput').textContent = JSON.stringify(buildExportJson(), null, 2);
+        updatePreview();
+      });
+      document.getElementById('whatsNewTextarea')?.addEventListener('blur', () => {
+        renderAll();
       });
 
       document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
